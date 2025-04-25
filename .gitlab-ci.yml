@@ -42,7 +42,7 @@ django_tests:
         - CarbonInsight/*.xml
       coverage_report:
         coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
+        path: CarbonInsight/coverage/cobertura-coverage.xml
     untracked: true
 
   # Parse coverage % from console output
