@@ -149,8 +149,12 @@ SPECTACULAR_SETTINGS = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:*",
     "https://localhost:*",
-    "https://carboninsight.win.tue.nl:*"
+    "https://carboninsight.win.tue.nl:*",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
 ]
+
+CORS_ALLOW_CREDENTIALS = True
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),

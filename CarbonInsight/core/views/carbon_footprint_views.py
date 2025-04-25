@@ -14,6 +14,7 @@ from core.serializers.carbon_footprint_serializers import (
     CarbonFootprintResultSerializer, ReductionRecommendationSerializer,
     CompleteAssessmentSerializer
 )
+from core.services.carbon_footprint_calculator import CarbonFootprintCalculator
 
 
 class SelfAssessmentViewSet(viewsets.ModelViewSet):
@@ -82,6 +83,91 @@ class CarbonFootprintResultViewSet(viewsets.ModelViewSet):
         return CarbonFootprintResult.objects.filter(
             self_assessment__company__in=user.companies.all()
         )
+    
+    @action(detail=False, methods=['post'])
+    def calculate(self, request):
+        """
+        Calculate the carbon footprint for a given self-assessment
+        Expects assessment_id in the request data
+        """
+        assessment_id = request.data.get('assessment_id')
+        if not assessment_id:
+            return Response(
+                {'detail': 'assessment_id is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Verify the user has access to this assessment
+        try:
+            assessment = SelfAssessment.objects.get(
+                id=assessment_id,
+                company__in=request.user.companies.all()
+            )
+        except SelfAssessment.DoesNotExist:
+            return Response(
+                {'detail': 'Assessment not found or access denied'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        try:
+            # Run the calculation
+            calculator = CarbonFootprintCalculator(assessment_id)
+            result = calculator.calculate()
+            
+            # Return the serialized result
+            return Response(
+                self.get_serializer(result).data,
+                status=status.HTTP_200_OK
+            )
+        except Exception as e:
+            return Response(
+                {'detail': f'Calculation error: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+    
+    @action(detail=False, methods=['post'])
+    def generate_dpp(self, request):
+        """
+        Generate a Digital Product Passport for a given self-assessment
+        Expects assessment_id in the request data
+        """
+        assessment_id = request.data.get('assessment_id')
+        if not assessment_id:
+            return Response(
+                {'detail': 'assessment_id is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Verify the user has access to this assessment
+        try:
+            assessment = SelfAssessment.objects.get(
+                id=assessment_id,
+                company__in=request.user.companies.all()
+            )
+        except SelfAssessment.DoesNotExist:
+            return Response(
+                {'detail': 'Assessment not found or access denied'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        try:
+            # Generate the DPP
+            calculator = CarbonFootprintCalculator(assessment_id)
+            result = calculator.generate_dpp()
+            
+            # Return the serialized result
+            return Response(
+                {
+                    'detail': 'DPP generated successfully',
+                    'result': self.get_serializer(result).data
+                },
+                status=status.HTTP_200_OK
+            )
+        except Exception as e:
+            return Response(
+                {'detail': f'DPP generation error: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
     
     @action(detail=True, methods=['get'])
     def download_dpp(self, request, pk=None):
