@@ -1,15 +1,14 @@
 from django.contrib import admin
 from core.models import (
-    User, 
-    Company, 
+    User,
+    Company,
     CompanyMembership,
-    
     SelfAssessment,
     ManufacturingData,
     SupplyChain,
     SupplierData,
     CarbonFootprintResult,
-    ReductionRecommendation
+    ReductionRecommendation,
 )
 
 admin.site.register(User)

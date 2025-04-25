@@ -14,6 +14,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
@@ -28,28 +29,33 @@ from core.views import (
     LoginView,
     RefreshView,
     RegisterView,
-    
     SelfAssessmentViewSet,
     ManufacturingDataViewSet,
     SupplyChainViewSet,
     SupplierDataViewSet,
     CarbonFootprintResultViewSet,
-    CompleteAssessmentViewSet
+    CompleteAssessmentViewSet,
 )
 
 router = DefaultRouter()
-router.register(r'companies', CompanyViewSet)
+router.register(r"companies", CompanyViewSet)
 
-router.register(r'self-assessments', SelfAssessmentViewSet, basename='self-assessment')
-router.register(r'manufacturing-data', ManufacturingDataViewSet, basename='manufacturing-data')
-router.register(r'supply-chains', SupplyChainViewSet, basename='supply-chain')
-router.register(r'suppliers', SupplierDataViewSet, basename='supplier')
-router.register(r'carbon-footprints', CarbonFootprintResultViewSet, basename='carbon-footprint')
-router.register(r'complete-assessments', CompleteAssessmentViewSet, basename='complete-assessment')
+router.register(r"self-assessments", SelfAssessmentViewSet, basename="self-assessment")
+router.register(
+    r"manufacturing-data", ManufacturingDataViewSet, basename="manufacturing-data"
+)
+router.register(r"supply-chains", SupplyChainViewSet, basename="supply-chain")
+router.register(r"suppliers", SupplierDataViewSet, basename="supplier")
+router.register(
+    r"carbon-footprints", CarbonFootprintResultViewSet, basename="carbon-footprint"
+)
+router.register(
+    r"complete-assessments", CompleteAssessmentViewSet, basename="complete-assessment"
+)
 
 urlpatterns = [
-    path('api/', include(router.urls)),
-    path('api/register/', RegisterView.as_view({'post':'create'}), name='register'),
-    path('api/login/', LoginView.as_view(), name="token_obtain_pair"),
-    path('api/token/refresh/', RefreshView.as_view(), name="token_refresh"),
+    path("api/", include(router.urls)),
+    path("api/register/", RegisterView.as_view({"post": "create"}), name="register"),
+    path("api/login/", LoginView.as_view(), name="token_obtain_pair"),
+    path("api/token/refresh/", RefreshView.as_view(), name="token_refresh"),
 ]

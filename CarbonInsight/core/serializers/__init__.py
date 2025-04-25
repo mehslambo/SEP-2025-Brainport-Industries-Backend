@@ -8,5 +8,5 @@ from .carbon_footprint_serializers import (
     SupplierDataSerializer,
     CarbonFootprintResultSerializer,
     ReductionRecommendationSerializer,
-    CompleteAssessmentSerializer
+    CompleteAssessmentSerializer,
 )

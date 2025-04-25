@@ -9,5 +9,5 @@ from .carbon_footprint_views import (
     SupplyChainViewSet,
     SupplierDataViewSet,
     CarbonFootprintResultViewSet,
-    CompleteAssessmentViewSet
+    CompleteAssessmentViewSet,
 )
