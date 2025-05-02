@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import RedirectView
+from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser, AllowAny
 from rest_framework.response import Response
@@ -12,7 +13,13 @@ from core.models import Company, CompanyMembership, SelfEstimatedProduct, Materi
 
 User = get_user_model()
 
-
+@extend_schema(
+    summary="Populate the database with test data",
+    description="FOR TESTING PURPOSES ONLY. "
+                "Creates four test users, four test companies, and products for them. "
+                "Login with admin@example.com and 1234567890. "
+                "Password for all other users is the same."
+)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def populate_db(request):
@@ -120,7 +127,12 @@ def populate_db(request):
     # Redirect to the admin page
     return redirect(reverse("admin:index"))
 
-
+@extend_schema(
+    summary="Delete entire database",
+    description="FOR TESTING PURPOSES ONLY. "
+                "Deletes all data from the database. "
+                "Use with caution."
+)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def destroy_db(request):
