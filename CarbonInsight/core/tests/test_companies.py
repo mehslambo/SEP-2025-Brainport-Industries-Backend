@@ -2,7 +2,8 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 from django.contrib.auth import get_user_model
-from core.models import Company, CompanyMembership
+from core.models.company import Company
+from core.models.company_membership import CompanyMembership
 
 User = get_user_model()
 
@@ -23,7 +24,11 @@ class CompanyAPITests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {self.access_token}")
 
         # Create an existing company
-        self.company = Company.objects.create(name="Acme Inc.")
+        self.company = Company.objects.create(
+            name="Test company BV",
+            vat_number="VAT123456",
+            business_registration_number="NL123456"
+        )
 
     def test_list_companies(self):
         url = reverse("company-list")
@@ -31,11 +36,15 @@ class CompanyAPITests(APITestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         # Should see at least the one we created
         names = [c["name"] for c in resp.data]
-        self.assertIn("Acme Inc.", names)
+        self.assertIn("Test company BV", names)
 
     def test_create_company(self):
         url = reverse("company-list")
-        data = {"name": "NewCo"}
+        data = {
+            "name": "NewCo",
+            "vat_number": "VAT654321",
+            "business_registration_number": "NL654321"
+        }
         resp = self.client.post(url, data, format="json")
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
         self.assertTrue(Company.objects.filter(name="NewCo").exists())
@@ -44,14 +53,18 @@ class CompanyAPITests(APITestCase):
         url = reverse("company-detail", args=[self.company.pk])
         resp = self.client.get(url, format="json")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
-        self.assertEqual(resp.data["name"], "Acme Inc.")
+        self.assertEqual(resp.data["name"], "Test company BV")
+        self.assertEqual(resp.data["vat_number"], "VAT123456")
+        self.assertEqual(resp.data["business_registration_number"], "NL123456")
 
     def test_update_company(self):
         url = reverse("company-detail", args=[self.company.pk])
-        resp = self.client.patch(url, {"name": "Acme Ltd."}, format="json")
+        resp = self.client.patch(url, {"name": "Test company Inc"}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.company.refresh_from_db()
-        self.assertEqual(self.company.name, "Acme Ltd.")
+        self.assertEqual(self.company.name, "Test company Inc")
+        self.assertEqual(self.company.vat_number, "VAT123456")
+        self.assertEqual(self.company.business_registration_number, "NL123456")
 
     def test_delete_company(self):
         url = reverse("company-detail", args=[self.company.pk])
