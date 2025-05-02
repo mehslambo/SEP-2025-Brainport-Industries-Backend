@@ -29,6 +29,8 @@ class CompanyAPITests(APITestCase):
             vat_number="VAT123456",
             business_registration_number="NL123456"
         )
+        # Add user1 to the company
+        CompanyMembership.objects.create(user=self.user1, company=self.company)
 
     def test_list_companies(self):
         url = reverse("company-list")
@@ -88,6 +90,64 @@ class CompanyAPITests(APITestCase):
                 user=self.user2, company=self.company
             ).exists()
         )
+
+    def test_add_user_action_invalid_user(self):
+        url = reverse("company-add-user", args=[self.company.pk])
+        resp = self.client.post(url, {"user_id": 999}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_add_user_action_no_permission(self):
+        # Create a new user and company
+        self.user3 = User.objects.create_user(username="charlie", password="pass123")
+        self.company2 = Company.objects.create(
+            name="Another company",
+            vat_number="VAT654321",
+            business_registration_number="NL654321"
+        )
+
+        # Try to add user3 to company2 without permission
+        url = reverse("company-add-user", args=[self.company2.pk])
+        resp = self.client.post(url, {"user_id": self.user3.pk}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_remove_user_action(self):
+        # First, add user2 to the company
+        CompanyMembership.objects.create(user=self.user2, company=self.company)
+
+        # Check that user2 is now a member
+        self.assertTrue(
+            CompanyMembership.objects.filter(
+                user=self.user2, company=self.company
+            ).exists()
+        )
+
+        url = reverse("company-remove-user", args=[self.company.pk])
+        resp = self.client.post(url, {"user_id": self.user2.pk}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertFalse(
+            CompanyMembership.objects.filter(
+                user=self.user2, company=self.company
+            ).exists()
+        )
+
+    def test_remove_user_action_invalid_user(self):
+        url = reverse("company-remove-user", args=[self.company.pk])
+        resp = self.client.post(url, {"user_id": 999}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_remove_user_action_no_permission(self):
+        # Create a new user and company
+        self.user3 = User.objects.create_user(username="charlie", password="pass123")
+        self.company2 = Company.objects.create(
+            name="Another company",
+            vat_number="VAT654321",
+            business_registration_number="NL654321"
+        )
+
+        # Try to remove user3 from company2 without permission
+        url = reverse("company-remove-user", args=[self.company2.pk])
+        resp = self.client.post(url, {"user_id": self.user3.pk}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_unauthenticated_cannot_access(self):
         self.client.credentials()  # remove auth
