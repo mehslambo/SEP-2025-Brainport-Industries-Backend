@@ -11,13 +11,13 @@ User = get_user_model()
 class CompanyAPITests(APITestCase):
     def setUp(self):
         # Create two users
-        self.user1 = User.objects.create_user(username="alice", password="pass123")
-        self.user2 = User.objects.create_user(username="bob", password="pass123")
+        self.user1 = User.objects.create_user(username="alice@example.com", email="alice@example.com", password="pass123")
+        self.user2 = User.objects.create_user(username="bob@example.com", email="bob@example.com", password="pass123")
 
         # Obtain JWT for user1
         url = reverse("token_obtain_pair")
         resp = self.client.post(
-            url, {"username": "alice", "password": "pass123"}, format="json"
+            url, {"username": "alice@example.com", "password": "pass123"}, format="json"
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.access_token = resp.data["access"]
@@ -83,7 +83,7 @@ class CompanyAPITests(APITestCase):
         )
 
         url = reverse("company-add-user", args=[self.company.pk])
-        resp = self.client.post(url, {"user_id": self.user2.pk}, format="json")
+        resp = self.client.post(url, {"username": self.user2.username}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertTrue(
             CompanyMembership.objects.filter(
@@ -93,7 +93,7 @@ class CompanyAPITests(APITestCase):
 
     def test_add_user_action_invalid_user(self):
         url = reverse("company-add-user", args=[self.company.pk])
-        resp = self.client.post(url, {"user_id": 999}, format="json")
+        resp = self.client.post(url, {"username": "invalid_username"}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_add_user_action_no_permission(self):
@@ -107,7 +107,7 @@ class CompanyAPITests(APITestCase):
 
         # Try to add user3 to company2 without permission
         url = reverse("company-add-user", args=[self.company2.pk])
-        resp = self.client.post(url, {"user_id": self.user3.pk}, format="json")
+        resp = self.client.post(url, {"username": self.user3.username}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_remove_user_action(self):
@@ -122,7 +122,7 @@ class CompanyAPITests(APITestCase):
         )
 
         url = reverse("company-remove-user", args=[self.company.pk])
-        resp = self.client.post(url, {"user_id": self.user2.pk}, format="json")
+        resp = self.client.post(url, {"username": self.user2.username}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertFalse(
             CompanyMembership.objects.filter(
@@ -132,7 +132,7 @@ class CompanyAPITests(APITestCase):
 
     def test_remove_user_action_invalid_user(self):
         url = reverse("company-remove-user", args=[self.company.pk])
-        resp = self.client.post(url, {"user_id": 999}, format="json")
+        resp = self.client.post(url, {"username": "invalid_username"}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_remove_user_action_no_permission(self):
@@ -146,7 +146,7 @@ class CompanyAPITests(APITestCase):
 
         # Try to remove user3 from company2 without permission
         url = reverse("company-remove-user", args=[self.company2.pk])
-        resp = self.client.post(url, {"user_id": self.user3.pk}, format="json")
+        resp = self.client.post(url, {"username": self.user3.username}, format="json")
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_unauthenticated_cannot_access(self):
