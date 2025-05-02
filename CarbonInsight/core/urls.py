@@ -29,29 +29,10 @@ from core.views import (
     LoginView,
     RefreshView,
     RegisterView,
-    SelfAssessmentViewSet,
-    ManufacturingDataViewSet,
-    SupplyChainViewSet,
-    SupplierDataViewSet,
-    CarbonFootprintResultViewSet,
-    CompleteAssessmentViewSet,
 )
 
 router = DefaultRouter()
 router.register(r"companies", CompanyViewSet)
-
-router.register(r"self-assessments", SelfAssessmentViewSet, basename="self-assessment")
-router.register(
-    r"manufacturing-data", ManufacturingDataViewSet, basename="manufacturing-data"
-)
-router.register(r"supply-chains", SupplyChainViewSet, basename="supply-chain")
-router.register(r"suppliers", SupplierDataViewSet, basename="supplier")
-router.register(
-    r"carbon-footprints", CarbonFootprintResultViewSet, basename="carbon-footprint"
-)
-router.register(
-    r"complete-assessments", CompleteAssessmentViewSet, basename="complete-assessment"
-)
 
 urlpatterns = [
     path("api/", include(router.urls)),
