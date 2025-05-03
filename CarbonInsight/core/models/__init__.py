@@ -1,3 +1,5 @@
+import reversion
+
 from .bom_product import BoMProduct
 from .bom_product_line_item import BoMProductLineItem
 from .carbon_emission import CarbonEmission
@@ -16,3 +18,15 @@ from .self_estimated_product import SelfEstimatedProduct
 from .transport_carbon_emission import TransportCarbonEmission
 from .transport_mode import TransportMode
 from .user import User
+
+reversion.register(BoMProduct)
+reversion.register(BoMProductLineItem)
+reversion.register(CarbonEmission)
+reversion.register(Company)
+reversion.register(CompanyMembership)
+reversion.register(ManufacturingCarbonEmission)
+reversion.register(MaterialReference)
+reversion.register(Product)
+reversion.register(ProductSharingRequest)
+reversion.register(SelfEstimatedProduct)
+reversion.register(TransportCarbonEmission)
