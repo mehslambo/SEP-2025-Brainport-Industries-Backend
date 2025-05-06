@@ -1,12 +1,15 @@
+from typing import Optional
+
+from django.core.validators import MinValueValidator
 from django.db import models
-from polymorphic.models import PolymorphicModel
 from django.contrib.contenttypes.fields import GenericRelation
 
+from core.models.lifecycle_stage import LifecycleStage
 
 
-class Product(PolymorphicModel):
+class Product(models.Model):
     name = models.CharField(max_length=255)
-    company = models.ForeignKey(
+    supplier = models.ForeignKey(
         "Company",
         on_delete=models.CASCADE,
         related_name="products",
@@ -14,10 +17,18 @@ class Product(PolymorphicModel):
     description = models.TextField(null=True, blank=True)
     manufacturer = models.CharField(max_length=255)
     sku = models.CharField(max_length=255)
-    carbon_emissions = GenericRelation("CarbonEmission")
+    emissions = GenericRelation("Emission")
+    is_public = models.BooleanField(default=True)
+    co_2_emissions_override = models.FloatField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0.0)],
+    )
 
-    def calculate_emissions(self):
-        raise NotImplementedError("Subclasses must implement this method")
+    def calculate_emissions(self) -> Optional[dict[LifecycleStage, float]]:
+        if self.co_2_emissions_override is not None:
+            return {LifecycleStage.OTHER: self.co_2_emissions_override}
+        return {}
 
     class Meta:
         verbose_name = "Product"

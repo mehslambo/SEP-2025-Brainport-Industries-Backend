@@ -1,6 +1,9 @@
 from django.db import models
-from .product_sharing_request_status import ProductSharingRequestStatus
 
+class ProductSharingRequestStatus(models.TextChoices):
+    PENDING = "Pending", "Pending"
+    ACCEPTED = "Accepted", "Accepted"
+    REJECTED = "Rejected", "Rejected"
 
 class ProductSharingRequest(models.Model):
     product = models.ForeignKey(
@@ -18,11 +21,16 @@ class ProductSharingRequest(models.Model):
         choices=ProductSharingRequestStatus.choices,
         default=ProductSharingRequestStatus.PENDING,
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def provider(self):
+        return self.product.supplier
 
     class Meta:
         verbose_name = "Product sharing request"
         verbose_name_plural = "Product sharing requests"
-        ordering = ["-id"]
+        ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.product} requested by {self.requester} is {self.status}"

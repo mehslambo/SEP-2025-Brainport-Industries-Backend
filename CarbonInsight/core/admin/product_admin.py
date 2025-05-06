@@ -3,7 +3,6 @@ from reversion.admin import VersionAdmin
 
 from core.models import Product
 
-
 class ProductAdmin(VersionAdmin):
     model = Product
     list_display = ("name", "company", "manufacturer", "sku",)

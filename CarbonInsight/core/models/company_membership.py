@@ -10,7 +10,7 @@ class CompanyMembership(models.Model):
         verbose_name = "Company membership"
         verbose_name_plural = "Company memberships"
         unique_together = ("user", "company")
-        ordering = ["date_joined"]
+        ordering = ["-date_joined"]
 
     def __str__(self):
         return f"{self.user} is a member of {self.company}"

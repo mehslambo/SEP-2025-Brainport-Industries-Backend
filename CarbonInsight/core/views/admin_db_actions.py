@@ -1,4 +1,5 @@
-from django.contrib.auth import get_user_model, authenticate
+from django.contrib.auth import get_user_model, authenticate, login
+from django.contrib.contenttypes.models import ContentType
 from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -8,8 +9,10 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser, AllowAny
 from rest_framework.response import Response
 from rest_framework import status
-from core.models import Company, CompanyMembership, SelfEstimatedProduct, MaterialReference, BoMProduct, \
-    BoMProductLineItem
+from core.models import Company, CompanyMembership, MaterialEmission, MaterialEmissionReference, Product, \
+    ProductBoMLineItem, TransportEmission, TransportEmissionReference, Emission, MaterialEmissionReferenceFactor, \
+    TransportEmissionReferenceFactor
+from core.models.lifecycle_stage import LifecycleStage
 
 User = get_user_model()
 
@@ -75,54 +78,110 @@ def populate_db(request):
     CompanyMembership.objects.create(user=tsmc_user_2, company=tsmc)
 
     # Add raw materials
-    glass_material = MaterialReference.objects.create(name="Glass", co_2_per_kg = 0.5)
-    silicon_material = MaterialReference.objects.create(name="Silicon", co_2_per_kg = 0.3)
+    glass_material = MaterialEmissionReference.objects.create(name="Glass")
+    MaterialEmissionReferenceFactor.objects.create(
+        emission_reference=glass_material,
+        lifecycle_stage = LifecycleStage.A1,
+        co_2_emission_factor=0.5,
+    )
+    silicon_material = MaterialEmissionReference.objects.create(name="Silicon")
+    MaterialEmissionReferenceFactor.objects.create(
+        emission_reference=silicon_material,
+        lifecycle_stage = LifecycleStage.A2,
+        co_2_emission_factor=0.3,
+    )
 
     # Add products to companies
-    processor = SelfEstimatedProduct.objects.create(
+    processor = Product.objects.create(
         name="A14 processor",
         description="Main processor used in iPhones",
-        company=tsmc,
-        weight=0.5,
-        material=silicon_material
+        supplier=tsmc,
     )
-    camera = SelfEstimatedProduct.objects.create(
+    processor_material_emission  = MaterialEmission.objects.create(
+        content_type=ContentType.objects.get_for_model(processor),
+        content_object=processor,
+        weight=0.5,
+        reference=silicon_material,
+    )
+    camera = Product.objects.create(
         name="Camera module",
         description="Camera module used in various phones",
-        company=samsung,
-        weight=0.2,
-        material=glass_material
+        supplier=samsung,
     )
-    display = SelfEstimatedProduct.objects.create(
+    camera_material_emission = MaterialEmission.objects.create(
+        content_type=ContentType.objects.get_for_model(camera),
+        content_object=camera,
+        weight=0.2,
+        reference=glass_material,
+    )
+    display = Product.objects.create(
         name="Display",
         description="Display used in various phones",
-        company=samsung,
-        weight=0.3,
-        material=glass_material
+        supplier=samsung,
     )
-    iphone = BoMProduct.objects.create(
+    display_self_estimated_pollution = MaterialEmission.objects.create(
+        content_type=ContentType.objects.get_for_model(display),
+        content_object=display,
+        weight=0.3,
+        reference=glass_material,
+    )
+    iphone = Product.objects.create(
         name="iPhone 17",
         description="Latest iPhone model",
-        company=apple
+        supplier=apple
     )
-    iphone_line_processor = BoMProductLineItem.objects.create(
-        bom_product=iphone,
-        product=processor,
+    iphone_line_processor = ProductBoMLineItem.objects.create(
+        parent_product=iphone,
+        line_item_product=processor,
         quantity=1
     )
-    iphone_line_camera = BoMProductLineItem.objects.create(
-        bom_product=iphone,
-        product=camera,
+
+    transport_air = TransportEmissionReference.objects.create(name="Air transport")
+    TransportEmissionReferenceFactor.objects.create(
+        emission_reference=transport_air,
+        lifecycle_stage=LifecycleStage.A3,
+        co_2_emission_factor=0.2,
+    )
+    transport_road = TransportEmissionReference.objects.create(name="Road transport")
+    TransportEmissionReferenceFactor.objects.create(
+        emission_reference=transport_road,
+        lifecycle_stage=LifecycleStage.A3,
+        co_2_emission_factor=0.05,
+    )
+    iphone_line_processor_transport = TransportEmission.objects.create(
+        content_type=ContentType.objects.get_for_model(iphone_line_processor),
+        content_object=iphone_line_processor,
+        distance=2000,
+        weight=0.5,
+        reference=transport_air,
+    )
+    iphone_line_camera = ProductBoMLineItem.objects.create(
+        parent_product=iphone,
+        line_item_product=camera,
         quantity=3
     )
-    iphone_line_display = BoMProductLineItem.objects.create(
-        bom_product=iphone,
-        product=display,
+    iphone_line_camera_transport = TransportEmission.objects.create(
+        content_type=ContentType.objects.get_for_model(iphone_line_camera),
+        content_object=iphone_line_camera,
+        distance=500,
+        weight=0.2,
+        reference=transport_road,
+    )
+    iphone_line_display = ProductBoMLineItem.objects.create(
+        parent_product=iphone,
+        line_item_product=display,
         quantity=1
+    )
+    iphone_line_display_transport = TransportEmission.objects.create(
+        content_type=ContentType.objects.get_for_model(iphone_line_display),
+        content_object=iphone_line_display,
+        distance=800,
+        weight=0.3,
+        reference=transport_road,
     )
 
     # Log in as the admin user
-    admin_user = authenticate(request, username="admin@example.com", password="1234567890")
+    login(request, admin_user)
 
     # Redirect to the admin page
     return redirect(reverse("admin:index"))
@@ -137,10 +196,13 @@ def populate_db(request):
 @permission_classes([AllowAny])
 def destroy_db(request):
     # Delete all data
-    BoMProductLineItem.objects.all().delete()
-    BoMProduct.objects.all().delete()
-    SelfEstimatedProduct.objects.all().delete()
-    MaterialReference.objects.all().delete()
+    ProductBoMLineItem.objects.all().delete()
+    Product.objects.all().delete()
+    Emission.objects.all().delete()
+    MaterialEmissionReference.objects.all().delete()
+    MaterialEmissionReferenceFactor.objects.all().delete()
+    TransportEmissionReference.objects.all().delete()
+    TransportEmissionReferenceFactor.objects.all().delete()
     CompanyMembership.objects.all().delete()
     Company.objects.all().delete()
     User.objects.all().delete()

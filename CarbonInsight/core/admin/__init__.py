@@ -7,19 +7,14 @@ from core.models import *
 from .company_admin import CompanyAdmin
 from .company_membership_admin import CompanyMembershipAdmin
 from .product_admin import ProductAdmin
+from .emission_admin import *
+from .end_of_life_emission_reference_admin import *
+from .material_emission_reference_admin import *
+from .production_energy_reference_emission_admin import *
+from .transport_reference_emission_admin import *
+from .user_energy_emission_admin import *
 
-admin.site.register(BoMProduct)
-admin.site.register(BoMProductLineItem)
-admin.site.register(CarbonEmission)
-admin.site.register(Company, CompanyAdmin)
-admin.site.register(CompanyMembership, CompanyMembershipAdmin)
-admin.site.register(ManufacturingCarbonEmission)
-admin.site.register(ManufacturingCarbonEmissionReference)
-admin.site.register(MaterialReference)
-admin.site.register(Product, ProductAdmin)
-admin.site.register(ProductSharingRequest)
-admin.site.register(SelfEstimatedProduct)
-admin.site.register(TransportCarbonEmission)
+admin.site.register(ProductSharingRequest, VersionAdmin)
 admin.site.register(User, UserAdmin)
 
 if 'runserver' in sys.argv:

@@ -7,19 +7,19 @@ abstract class AbstractUser {
   - email: String
 }
 
-abstract class Product {
+class Product {
   - id: String
   - name: String
   - description: String
   - manufacturer: Company
-  - carbon_emissions: List<CarbonEmission>
-  - co2_emission_override: float
-  - modifiers: List<ProductModifier>
+  - emissions: List<Emission>
+  - co_2_emission_override: dict<LifecycleStage, float>
   - parts: List<ProductBoMLineItem>
+  - is_public: boolean
   + addPart(product: Product, quantity: float)
   + removePart(product: Product)
   + updatePartQuantity(product: Product, quantity: float)
-  + calculateEmissions(): Optional<float>
+  + calculateEmissions(): Optional<dict<LifecycleStage, float>>
   + generateDPP(): DigitalProductPassport
   + exportProduct(product: Product, format: FileFormat): StreamIO
   - exportAASX(): StreamIO
@@ -30,12 +30,13 @@ abstract class Product {
   - exportPDF(): StreamIO
 }
 
-abstract class CarbonEmission {
+abstract class Emission {
   - id: String
-  - source: EmissionDataSource
-  - co2_emission_override: float
-  + calculateEmissions(): float
+  - co_2_emission_override: dict<LifecycleStage, float>
+  + calculateEmissions(): dict<LifecycleStage, float>
 }
+
+LifecycleStage "1" --> "*" Emission
 
 class User extends AbstractUser {
 }
@@ -56,45 +57,50 @@ class Company {
   + getEmissionStats(): EmissionStats
 }
 
-class ProductMaterial {
+class MaterialEmissionReference {
   - name: String
-  - co2_per_kg: float
+  - co_2_factors: dict<LifecycleStage, float>
 }
 
-class SelfEstimatedCarbonEmission extends CarbonEmission {
+class MaterialEmission extends Emission {
   - weight: float
-  - material: ProductMaterial
-  + calculateEmissions(): float
+  - reference: MaterialEmissionReference
+  + calculateEmissions(): dict<LifecycleStage, float>
 }
 
-SelfEstimatedCarbonEmission "*" --> "1" ProductMaterial : made of
+MaterialEmission "*" --> "1" MaterialEmissionReference : references
 
 class ProductBoMLineItem {
   - product: Product
   - quantity: float
-  - carbon_emissions: List<CarbonEmission>
+  - emissions: List<Emission>
 }
 
-ProductBoMLineItem "1" --> "*" CarbonEmission : has
+ProductBoMLineItem "1" --> "*" Emission : has
 
-class ProductModifier {
-  - type: ModifierType
-  - value: float
-  - description: String
-}
-
-class TransportCarbonEmission extends CarbonEmission {
+class TransportEmission extends Emission {
   - distance: float
-  - transport_mode: TransportMode
   - weight: float
-  + calculateEmissions(): float
+  - reference: TransportEmissionReference
+  + calculateEmissions(): dict<LifecycleStage, float>
 }
 
-class ManufacturingCarbonEmission extends CarbonEmission {
+class ProductionEnergyEmission extends Emission {
   - energy_consumption: float
-  - energy_source: EnergySource
-  - process_type: String
-  + calculateEmissions(): float
+  - reference: ProductionEnergyEmissionReference
+  + calculateEmissions(): dict<LifecycleStage, float>
+}
+
+class UserEnergyEmission extends Emission {
+  - energy_consumption: float
+  - reference: UserEnergyEmissionReference
+  + calculateEmissions(): dict<LifecycleStage, float>
+}
+
+class EndOfLifeEmission extends Emission {
+  - weight: float
+  - reference: EndOfLifeEmissionReference
+  + calculateEmissions(): dict<LifecycleStage, float>
 }
 
 class ProductSharingRequest {
@@ -113,30 +119,6 @@ enum ProductSharingRequestStatus {
   PENDING
   ACCEPTED
   REJECTED
-}
-
-enum EmissionDataSource {
-  MEASURED
-  ESTIMATED
-  DEFAULT
-}
-
-enum TransportMode {
-  ROAD_DIESEL
-  ROAD_GAS
-}
-
-enum EnergySource {
-  ELECTRICITY
-  NATURAL_GAS
-  COAL
-  RENEWABLE
-}
-
-enum ModifierType {
-  SCRAP_RATE
-  RECYCLING_RATE
-  OTHER
 }
 
 enum FileFormat {
@@ -193,33 +175,47 @@ enum ComplexityLevel {
   HIGH
 }
 
-class ManufactiringCarbonEmissionReference {
-  - id: String
-  - energy_source: EnergySource
-  - co2_factor: float
+class ProductionEnergyEmissionReference {
+  - name: String
+  - co_2_factors:  dict<LifecycleStage, float>
 }
 
-class TransportCarbonEmissionReference {
-  - id: String
-  - transport_mode: TransportMode
-  - co2_factor: float
+class UserEnergyEmissionReference {
+  - name: String
+  - co_2_factors:  dict<LifecycleStage, float>
 }
 
-TransportCarbonEmission "*" --> "1" TransportCarbonEmissionReference : references
-TransportCarbonEmissionReference "1" --> "*" TransportMode : uses
-ManufacturingCarbonEmission "*" --> "1" ManufactiringCarbonEmissionReference : references
-ManufactiringCarbonEmissionReference "1" --> "*" EnergySource : powered by
+class TransportEmissionReference {
+  - name: String
+  - co_2_factors:  dict<LifecycleStage, float>
+}
+
+class EndOfLifeEmissionReference {
+  - name: String
+  - landfill_percentage: float
+  - incinerated_percentage: float
+  - recycled_percentage: float
+  - reused_percentage: float
+  - co_2_factors:  dict<LifecycleStage, float>
+}
+
+enum LifecycleStage {
+  A1-4
+  B1-7
+  C1-4
+  D
+}
+
+TransportEmission "*" --> "1" TransportEmissionReference : references
+ProductionEnergyEmission "*" --> "1" ProductionEnergyEmissionReference : references
+UserEnergyEmission "*" --> "1" UserEnergyEmissionReference : references
+EndOfLifeEmission "*" --> "1" EndOfLifeEmissionReference : references
 CompanyMembership "*" --> "1" User : belongs to
 Company "1" *--> "*" CompanyMembership : has members
 Company "1" *--> "*" Product : owns
-Product "1" *--> "*" CarbonEmission : has
+Product "1" *--> "*" Emission : has
 Product "1" *--> "*" ProductBoMLineItem : composed of
 ProductBoMLineItem "*" --> "1" Product : references
-Product "1" *--> "*" ProductModifier : has
-ProductModifier "*" --> "1" ModifierType : of type
-CarbonEmission "*" --> "1" EmissionDataSource : source is
-TransportCarbonEmission "*" --> "1" TransportMode : uses
-ManufacturingCarbonEmission "*" --> "1" EnergySource : powered by
 ProductSharingRequest "*" --> "1" Product : references
 ProductSharingRequest "*" --> "1" Company : requested by
 ProductSharingRequest "*" --> "1" Company : provided by

@@ -19,6 +19,7 @@ class ProductInline(admin.TabularInline):
     verbose_name = "Product"
     verbose_name_plural = "Products"
 
+@admin.register(Company)
 class CompanyAdmin(VersionAdmin):
     model = Company
     list_display = ("name", "vat_number", "business_registration_number",)
