@@ -1,21 +1,31 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from core.models import Product, Company
+from core.permissions import ProductPermission
 from core.serializers.product_serializer import ProductSerializer
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ProductPermission]
+
+    def get_parent_company(self):
+        # drf-nested-routers stores the company pk in kwargs
+        return Company.objects.get(pk=self.kwargs['company_pk'])
 
     def get_queryset(self):
-        company_id = self.kwargs.get("company_pk")
-        return Product.objects.filter(supplier_id=company_id).all()
+        company = self.get_parent_company()
+        qs = Product.objects.filter(supplier=company)
+        user = self.request.user
+
+        # If listing with a non-member user, only show public
+        if self.request.method in SAFE_METHODS and not company.user_is_member(user):
+            return qs.filter(is_public=True)
+        return qs
 
     def perform_create(self, serializer):
-        company_pk = self.kwargs.get("company_pk")
-        company = Company.objects.get(pk=company_pk)
+        company = self.get_parent_company()
         serializer.save(supplier=company)
 
     @extend_schema(
