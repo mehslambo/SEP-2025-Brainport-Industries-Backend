@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from core.serializers import UserSerializer
 
 
-@api_view(['GET'])
+@api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_user_profile(request):
     """
