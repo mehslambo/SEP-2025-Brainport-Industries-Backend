@@ -26,8 +26,7 @@ SECRET_KEY = "django-insecure-yq+7de17fa&(8wz#+_$mru=lfe-=t_@)!uwe)2fg@y-iqs+cce
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 
@@ -42,6 +41,9 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "corsheaders",
     "drf_spectacular",
+    "django_admin_listfilter_dropdown",
+    "polymorphic",
+    "reversion",
     "core",
 ]
 
@@ -121,7 +123,14 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "django_static/"
+
+# Absolute filesystem path to the directory that will hold static files
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# For serving uploaded media:
+MEDIA_URL = "django_media/"
+MEDIA_ROOT = BASE_DIR / "mediafiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -148,9 +157,10 @@ SPECTACULAR_SETTINGS = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:*",
     "https://localhost:*",
+    "http://127.0.0.1:*",
+    "https://v:*",
+    "http://carboninsight.win.tue.nl:*",
     "https://carboninsight.win.tue.nl:*",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
