@@ -12,7 +12,7 @@ from core.serializers.user_serializer import UserUsernameSerializer, UserSeriali
 
 User = get_user_model()
 
-class UserProfileView(generics.RetrieveUpdateAPIView):
+class UserProfileView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = UserSerializer
 
     def get_object(self):
@@ -21,6 +21,12 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     def perform_update(self, serializer):
         # Ensure that the username is the same as the email
         serializer.save(username=self.request.user.email)
+
+    def perform_destroy(self, instance):
+        memberships = CompanyMembership.objects.filter(user=instance)
+        for membership in memberships:
+            membership.delete()
+        instance.delete()
 
     @extend_schema(
         summary="Retrieve the current user's profile"
@@ -39,3 +45,10 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     )
     def put(self, request, *args, **kwargs):
         return super().put(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Delete the current user",
+        description="Deletes the current user, removing them from all companies they are a member of.",
+    )
+    def delete(self, request, *args, **kwargs):
+        return super().delete(request, *args, **kwargs)
