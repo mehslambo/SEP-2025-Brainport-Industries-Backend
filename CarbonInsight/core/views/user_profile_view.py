@@ -23,7 +23,7 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
         serializer.save(username=self.request.user.email)
 
     @extend_schema(
-        summary="Retriveve the current user's profile"
+        summary="Retrieve the current user's profile"
     )
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
