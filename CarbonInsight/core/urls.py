@@ -22,7 +22,7 @@ from rest_framework.routers import DefaultRouter
 from core.views import *
 
 router = DefaultRouter()
-router.register(r"companies", CompanyViewSet, basename="companies")
+router.register(r"companies", CompanyViewSet)
 
 urlpatterns = [
     path("api/", include(router.urls)),
