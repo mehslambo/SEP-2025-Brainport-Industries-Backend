@@ -1,0 +1,23 @@
+from django.contrib.auth import get_user_model
+from drf_spectacular.utils import OpenApiResponse, extend_schema
+from rest_framework import viewsets, permissions, generics
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from core import serializers
+from core.models import Company, CompanyMembership
+from core.permissions import IsCompanyMemberOrReadOnly, IsCompanyMember
+from core.serializers import CompanySerializer
+from core.serializers.user_serializer import UserUsernameSerializer, UserSerializer
+
+User = get_user_model()
+
+class UserProfileView(generics.RetrieveUpdateAPIView):
+    serializer_class = UserSerializer
+
+    def get_object(self):
+        return self.request.user
+
+    def perform_update(self, serializer):
+        # Ensure that the username is the same as the email
+        serializer.save(username=self.request.user.email)
