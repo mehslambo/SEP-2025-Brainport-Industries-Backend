@@ -21,3 +21,21 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     def perform_update(self, serializer):
         # Ensure that the username is the same as the email
         serializer.save(username=self.request.user.email)
+
+    @extend_schema(
+        summary="Retriveve the current user's profile"
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Partially update the current user's profile"
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Update the current user's profile"
+    )
+    def put(self, request, *args, **kwargs):
+        return super().put(request, *args, **kwargs)
