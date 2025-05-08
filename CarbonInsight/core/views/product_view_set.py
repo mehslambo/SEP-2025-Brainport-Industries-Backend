@@ -1,5 +1,7 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter
 from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from core.models import Product, Company
 from core.permissions import ProductPermission
@@ -9,6 +11,9 @@ class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated, ProductPermission]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ['name', 'description', 'manufacturer', 'sku', 'is_public']
+    search_fields = ['name', 'description', 'manufacturer', 'sku']
 
     def get_parent_company(self):
         # drf-nested-routers stores the company pk in kwargs
