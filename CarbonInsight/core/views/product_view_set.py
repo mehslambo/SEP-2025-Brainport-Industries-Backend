@@ -12,7 +12,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated, ProductPermission]
     filter_backends = [DjangoFilterBackend, SearchFilter]
-    filterset_fields = ['name', 'description', 'manufacturer', 'sku']
+    filterset_fields = ['name', 'description', 'manufacturer', 'sku', 'is_public']
     search_fields = ['name', 'description', 'manufacturer', 'sku']
 
     def get_parent_company(self):
