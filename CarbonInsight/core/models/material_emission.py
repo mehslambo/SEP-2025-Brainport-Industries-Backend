@@ -32,7 +32,7 @@ class MaterialEmissionReference(models.Model):
     technical_name = models.CharField(max_length=255, null=True, blank=True)
 
     @property
-    def name(self):
+    def name(self) -> str:
         if self.common_name is not None:
             return self.common_name
         if self.technical_name is not None:
