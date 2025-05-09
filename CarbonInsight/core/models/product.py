@@ -4,7 +4,8 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.contenttypes.fields import GenericRelation
 
-from core.models.lifecycle_stage import LifecycleStage
+from .lifecycle_stage import LifecycleStage
+from .product_sharing_request import ProductSharingRequest
 
 
 class Product(models.Model):
@@ -24,6 +25,12 @@ class Product(models.Model):
         blank=True,
         validators=[MinValueValidator(0.0)],
     )
+
+    def request(self, requester: "Company", user: "User") -> "ProductSharingRequest":
+        return ProductSharingRequest.objects.create(
+            product=self,
+            requester=requester,
+        )
 
     def calculate_emissions(self) -> Optional[dict[LifecycleStage, float]]:
         if self.co_2_emissions_override is not None:
