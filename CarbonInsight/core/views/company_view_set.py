@@ -1,12 +1,15 @@
 from django.contrib.auth import get_user_model
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import viewsets, permissions
 from rest_framework.decorators import action
+from rest_framework.filters import SearchFilter
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from core import serializers
 from core.models import Company, CompanyMembership
-from core.permissions import IsCompanyMemberOrReadOnly, IsCompanyMember
+from core.permissions import IsCompanyMember, CanEditCompany
 from core.serializers import CompanySerializer
 from core.serializers.user_serializer import UserUsernameSerializer, UserSerializer
 
@@ -15,11 +18,10 @@ User = get_user_model()
 class CompanyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
-
-    def get_permissions(self):
-        if self.action in ['update', 'partial_update', 'destroy', 'add_user', 'list_users', 'remove_user']:
-            return [permissions.IsAuthenticated(), IsCompanyMember()]
-        return [permissions.IsAuthenticated()]
+    permission_classes = [IsAuthenticated, CanEditCompany]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ['name', 'vat_number', 'business_registration_number']
+    search_fields = ['name', 'vat_number', 'business_registration_number']
 
     def get_serializer_class(self):
         if self.action in ["add_user", "remove_user"]:
@@ -29,6 +31,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().get_serializer_class()
 
     @extend_schema(
+        tags=["Companies"],
         summary="Create a new company",
         description="Create a new company with the given name, VAT number and business registration number. "
                     "Also adds the current user as a member."
@@ -37,6 +40,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().create(*args, **kwargs)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Retrieve all companies",
         description="Retrieve the details of all companies in the system."
     )
@@ -44,6 +48,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().list(*args, **kwargs)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Retrieve a specific company",
         description="Retrieve the details of a specific company by its ID. "
     )
@@ -51,6 +56,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().retrieve(*args, **kwargs)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Partially update a specific company's details",
         description="Update the details of a specific company by its ID. "
                     "Only the fields that are provided in the request body will be updated. "
@@ -60,6 +66,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().partial_update(*args, **kwargs)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Update a specific company's details",
         description="Update the details of a specific company by its ID. "
                     "All fields will be updated with the provided values. "
@@ -69,6 +76,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().update(*args, **kwargs)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Delete a specific company",
         description="Delete a specific company by its ID. "
                     "Action is available only to company members."
@@ -77,9 +85,10 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return super().destroy(*args, **kwargs)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Add a user to a company"
     )
-    @action(detail=True, methods=["post"])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsCompanyMember])
     def add_user(self, request, pk=None):
         company = self.get_object()
         try:
@@ -90,9 +99,10 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return Response({"status": "User added"}, status=201)
 
     @extend_schema(
+        tags=["Companies"],
         summary="List all users in a company",
     )
-    @action(detail=True, methods=["get"])
+    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsCompanyMember])
     def list_users(self, request, pk=None):
         company = self.get_object()
         users = company.users.all()
@@ -100,9 +110,10 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     @extend_schema(
+        tags=["Companies"],
         summary="Remove a user from a company"
     )
-    @action(detail=True, methods=["post"])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsCompanyMember])
     def remove_user(self, request, pk=None):
         company = self.get_object()
         try:
@@ -115,3 +126,17 @@ class CompanyViewSet(viewsets.ModelViewSet):
         except CompanyMembership.DoesNotExist:
             return Response({"detail": "Membership not found"}, status=404)
         return Response({"status": "User removed"})
+
+    @extend_schema(
+        tags=["Companies"],
+        summary="List companies the current user belongs to"
+    )
+    @action(
+        detail=False,
+        methods=["get"],
+        permission_classes=[IsAuthenticated]
+    )
+    def my(self, request):
+        queryset = request.user.companies.all()
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
