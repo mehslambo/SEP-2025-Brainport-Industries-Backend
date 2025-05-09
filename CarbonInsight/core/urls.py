@@ -27,6 +27,11 @@ router.register(r"companies", CompanyViewSet)
 
 company_router = NestedDefaultRouter(router, r"companies", lookup="company")
 company_router.register(r"products", ProductViewSet)
+company_router.register(
+    r"product_sharing_requests",
+    ProductSharingRequestViewSet,
+    basename="product_sharing_requests"
+)
 
 urlpatterns = [
     path("api/", include(router.urls)),
