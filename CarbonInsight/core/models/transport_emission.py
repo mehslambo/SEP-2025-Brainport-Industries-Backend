@@ -70,9 +70,7 @@ class TransportEmissionReferenceFactor(models.Model):
         choices=LifecycleStage.choices,
         default=LifecycleStage.OTHER,
     )
-    co_2_emission_factor = models.FloatField(
-        validators=[MinValueValidator(0.0)],
-    )
+    co_2_emission_factor = models.FloatField()
 
     class Meta:
         verbose_name = "Transport emission reference factor"
