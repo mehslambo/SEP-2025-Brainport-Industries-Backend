@@ -152,7 +152,7 @@ class ProductAPITest(APITestCase):
 
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_get_specific_product_bom(self):
         item1 = ProductBoMLineItem.objects.create(
@@ -241,7 +241,7 @@ class ProductAPITest(APITestCase):
 
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_create_bom_line_item(self):
         url = reverse("product-bom-list", args=[self.red_company.id, self.purple_paint.id])
