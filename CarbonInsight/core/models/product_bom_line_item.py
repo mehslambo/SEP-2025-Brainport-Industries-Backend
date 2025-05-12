@@ -1,6 +1,12 @@
+from typing import Union, Literal, Optional
+
 from django.contrib.contenttypes.fields import GenericRelation
 from django.core.validators import MinValueValidator
 from django.db import models
+
+from .product_sharing_request import ProductSharingRequestStatus, ProductSharingRequest
+from .lifecycle_stage import LifecycleStage
+
 
 class ProductBoMLineItem(models.Model):
     parent_product = models.ForeignKey(
@@ -24,3 +30,12 @@ class ProductBoMLineItem(models.Model):
 
     def __str__(self):
         return f"{self.parent_product.name}/{self.line_item_product.name} x{self.quantity}"
+
+    def calculate_emissions(self) -> dict[str, float]:
+        return {LifecycleStage.OTHER: 0}
+
+    @property
+    def product_sharing_request(self) -> Optional[ProductSharingRequest]:
+        return self.line_item_product.product_sharing_requests.filter(
+            requester=self.parent_product.supplier
+        ).first()
