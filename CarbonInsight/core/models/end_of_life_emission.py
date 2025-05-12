@@ -45,7 +45,7 @@ class EndOfLifeEmissionReference(models.Model):
     )
 
     @property
-    def name(self):
+    def name(self) -> str:
         if self.common_name is not None:
             return self.common_name
         if self.technical_name is not None:
