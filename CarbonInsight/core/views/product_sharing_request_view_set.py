@@ -55,10 +55,10 @@ class ProductSharingRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSe
 
     @extend_schema(
         tags=["Product sharing requests"],
-        summary="Create a new product sharing request",
+        summary="Approve product sharing requests",
         description=(
-            "Create a new product sharing request with the given details. "
-            "The request will be sent to the supplier company."
+            "Approve the product sharing requests with the given IDs. "
+            "The requests will be marked as accepted."
         ),
     )
     @action(detail=False, methods=["post"])
