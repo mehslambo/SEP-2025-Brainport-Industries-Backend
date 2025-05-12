@@ -14,7 +14,6 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
         source='line_item_product',
         write_only=True
     )
-    parent_product = ProductSerializer(read_only=True)
 
     class Meta:
         model = ProductBoMLineItem
