@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
 from rest_framework.generics import get_object_or_404
 from core.models import Product, ProductBoMLineItem, Company
@@ -22,3 +23,45 @@ class ProductBoMLineItemViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         product = self.get_parent_product()
         serializer.save(parent_product=product)
+
+    @extend_schema(
+        tags=["Product BoM line items"],
+        summary="Retrieve all product BoM line items",
+    )
+    def list(self, *args, **kwargs):
+        return super().list(*args, **kwargs)
+
+    @extend_schema(
+        tags=["Product BoM line items"],
+        summary="Retrieve a specific product BoM line item",
+    )
+    def retrieve(self, *args, **kwargs):
+        return super().retrieve(*args, **kwargs)
+
+    @extend_schema(
+        tags=["Product BoM line items"],
+        summary="Create a new product BoM line item",
+    )
+    def create(self, *args, **kwargs):
+        return super().create(*args, **kwargs)
+
+    @extend_schema(
+        tags=["Product BoM line items"],
+        summary="Update a product BoM line item",
+    )
+    def update(self, *args, **kwargs):
+        return super().update(*args, **kwargs)
+
+    @extend_schema(
+        tags=["Product BoM line items"],
+        summary="Partially update a product BoM line item",
+    )
+    def partial_update(self, *args, **kwargs):
+        return super().partial_update(*args, **kwargs)
+
+    @extend_schema(
+        tags=["Product BoM line items"],
+        summary="Delete a product BoM line item",
+    )
+    def destroy(self, *args, **kwargs):
+        return super().destroy(*args, **kwargs)
