@@ -1,3 +1,4 @@
+from rest_framework.generics import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
@@ -13,11 +14,11 @@ class ProductBoMLineItemViewSet(viewsets.ModelViewSet):
 
     def get_parent_company(self):
         # drf-nested-routers stores the company pk in kwargs
-        return Company.objects.get(pk=self.kwargs['company_pk'])
+        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
 
     def get_parent_product(self):
         # drf-nested-routers stores the company pk in kwargs
-        return Product.objects.get(pk=self.kwargs['product_pk'], supplier=self.get_parent_company())
+        return get_object_or_404(Product, pk=self.kwargs['product_pk'], supplier=self.get_parent_company())
 
     def get_queryset(self):
         product = self.get_parent_product()
