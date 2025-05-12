@@ -30,6 +30,14 @@ class CompanyViewSet(viewsets.ModelViewSet):
             return UserSerializer
         return super().get_serializer_class()
 
+    def perform_create(self, serializer):
+        company = serializer.save()
+        user = self.request.user
+        membership, created = CompanyMembership.objects.get_or_create(user=user, company=company)
+        if created:
+            membership.save()
+        return company
+
     @extend_schema(
         tags=["Companies"],
         summary="Create a new company",
