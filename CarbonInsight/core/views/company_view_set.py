@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework import viewsets, permissions
+from rest_framework import viewsets, permissions, mixins, status
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
+from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -94,49 +95,6 @@ class CompanyViewSet(viewsets.ModelViewSet):
 
     @extend_schema(
         tags=["Companies"],
-        summary="Add a user to a company"
-    )
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsCompanyMember])
-    def add_user(self, request, pk=None):
-        company = self.get_object()
-        try:
-            user = User.objects.get(username=request.data.get("username"))
-        except User.DoesNotExist:
-            return Response({"detail": "User not found"}, status=404)
-        CompanyMembership.objects.get_or_create(user=user, company=company)
-        return Response({"status": "User added"}, status=201)
-
-    @extend_schema(
-        tags=["Companies"],
-        summary="List all users in a company",
-    )
-    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsCompanyMember])
-    def list_users(self, request, pk=None):
-        company = self.get_object()
-        users = company.users.all()
-        serializer = UserSerializer(users, many=True)
-        return Response(serializer.data)
-
-    @extend_schema(
-        tags=["Companies"],
-        summary="Remove a user from a company"
-    )
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsCompanyMember])
-    def remove_user(self, request, pk=None):
-        company = self.get_object()
-        try:
-            user = User.objects.get(username=request.data.get("username"))
-        except User.DoesNotExist:
-            return Response({"detail": "User not found"}, status=404)
-        try:
-            membership = CompanyMembership.objects.get(user=user, company=company)
-            membership.delete()
-        except CompanyMembership.DoesNotExist:
-            return Response({"detail": "Membership not found"}, status=404)
-        return Response({"status": "User removed"})
-
-    @extend_schema(
-        tags=["Companies"],
         summary="List companies the current user belongs to"
     )
     @action(
@@ -148,3 +106,58 @@ class CompanyViewSet(viewsets.ModelViewSet):
         queryset = request.user.companies.all()
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+class CompanyUserViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = UserUsernameSerializer
+    permission_classes = [IsAuthenticated, IsCompanyMember]
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return UserSerializer
+        return super().get_serializer_class()
+
+    def get_company(self):
+        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
+
+    def get_queryset(self):
+        return self.get_company().users.all()
+
+    @extend_schema(
+        tags=["Companies"],
+        summary="List all users in a company",
+    )
+    def list(self, *args, **kwargs):
+        return super().list(*args, **kwargs)
+
+    @extend_schema(
+        tags=["Companies"],
+        summary="Add a user to a company"
+    )
+    def create(self, request, company_pk=None):
+        try:
+            user = User.objects.get(username=request.data.get('username'))
+        except User.DoesNotExist:
+            return Response({'detail': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+        CompanyMembership.objects.get_or_create(user=user, company=self.get_company())
+        return Response({'status': 'User added'}, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        tags=["Companies"],
+        summary="Remove a user from a company"
+    )
+    def destroy(self, request, pk=None, company_pk=None):
+        try:
+            user = User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return Response({'detail': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            membership = CompanyMembership.objects.get(user=user, company=self.get_company())
+            membership.delete()
+        except CompanyMembership.DoesNotExist:
+            return Response({'detail': 'Membership not found'}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status=status.HTTP_204_NO_CONTENT)
