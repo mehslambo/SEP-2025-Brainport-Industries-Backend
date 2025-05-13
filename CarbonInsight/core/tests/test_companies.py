@@ -228,6 +228,13 @@ class CompanyAPITests(APITestCase):
 
     def test_list_companies_my(self):
         CompanyMembership.objects.create(user=self.red_company_user1, company=self.green_company)
+
+        self.red_company = Company.objects.create(
+            name="Blue company BV",
+            vat_number="VATBLUE",
+            business_registration_number="NL9876543"
+        )
+
         url = reverse("companies-my-list")
         response = self.client.get(url)
 
@@ -235,3 +242,4 @@ class CompanyAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("Red company BV", company_list)
         self.assertIn("Green company BV", company_list)
+        self.assertNotIn("Blue company BV", company_list)
