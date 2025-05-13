@@ -1,6 +1,7 @@
 import reversion
 
-from .emission import Emission
+from .emission import Emission, EmissionOverrideFactor
+from .emission_bom_link import EmissionBoMLink
 from .company import Company
 from .company_membership import CompanyMembership
 from .end_of_life_emission import EndOfLifeEmission, EndOfLifeEmissionReference, EndOfLifeEmissionReferenceFactor

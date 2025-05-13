@@ -25,7 +25,7 @@ class EndOfLifeEmission(Emission):
         verbose_name_plural = "End of life emissions"
 
     def __str__(self):
-        return f"{self.weight}kg (End of life) for {self.content_object}"
+        return f"{self.weight}kg (End of life) for {self.parent_product.name}"
 
 class EndOfLifeEmissionReference(models.Model):
     common_name = models.CharField(max_length=255, null=True, blank=True)

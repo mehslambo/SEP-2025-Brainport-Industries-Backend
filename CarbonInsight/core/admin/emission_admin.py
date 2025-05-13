@@ -8,7 +8,7 @@ from core.models import Emission, EndOfLifeEmission, MaterialEmission, Productio
 class EmissionAdmin(VersionAdmin, PolymorphicParentModelAdmin):
     base_model = Emission  # Optional, explicitly set here.
     child_models = (EndOfLifeEmission, MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission)
-    list_display = ("content_object", "calculate_emissions")
+    list_display = ("parent_product", "calculate_emissions")
     list_filter = (PolymorphicChildModelFilter,)  # This is optional.
 
 

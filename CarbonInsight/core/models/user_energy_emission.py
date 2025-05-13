@@ -25,7 +25,7 @@ class UserEnergyEmission(Emission):
         verbose_name_plural = "User energy emissions"
 
     def __str__(self):
-        return f"{self.energy_consumption}kWh (User energy) for {self.content_object}"
+        return f"{self.energy_consumption}kWh (User energy) for {self.parent_product.name}"
 
 class UserEnergyEmissionReference(models.Model):
     common_name  = models.CharField(max_length=255, null=True, blank=True)

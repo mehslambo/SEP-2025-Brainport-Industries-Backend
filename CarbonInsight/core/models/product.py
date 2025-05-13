@@ -1,12 +1,15 @@
+import logging
 from typing import Optional
 
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.contenttypes.fields import GenericRelation
 
+from .emission_trace import EmissionTrace
 from .lifecycle_stage import LifecycleStage
 from .product_sharing_request import ProductSharingRequest
 
+logger = logging.getLogger(__name__)
 
 class Product(models.Model):
     name = models.CharField(max_length=255)
@@ -18,7 +21,6 @@ class Product(models.Model):
     description = models.TextField(null=True, blank=True)
     manufacturer = models.CharField(max_length=255)
     sku = models.CharField(max_length=255)
-    emissions = GenericRelation("Emission")
     # is_public describes whether the product is listed on the public catalogue
     is_public = models.BooleanField(default=True)
     co_2_emissions_override = models.FloatField(
@@ -39,10 +41,31 @@ class Product(models.Model):
             requester=requester,
         )
 
-    def calculate_emissions(self) -> Optional[dict[LifecycleStage, float]]:
-        if self.co_2_emissions_override is not None:
-            return {LifecycleStage.OTHER: self.co_2_emissions_override}
-        return {}
+    def calculate_emissions(self) -> EmissionTrace:
+        root = EmissionTrace(
+            label=f"Product: {self.name}",
+            methodology=f"Sum up all the product-level emissions and its line items' emissions."
+        )
+        # Add own emissions
+        for emission_obj in self.emissions.all():
+            emission_obj_real: "Emission" = emission_obj.get_real_instance()
+            if emission_obj_real is None:
+                logger.warning(f"Emission {emission_obj} has no content object.")
+                continue
+            emission_trace = emission_obj_real.calculate_emissions()
+            root.children[emission_trace] = emission_obj_real.quantity
+
+        # Add emissions from line items
+        for line_item in self.line_items.all():
+            # Get the line item's emissions
+            emission_trace = line_item.line_item_product.calculate_emissions()
+            # Add the line item to the root
+            root.children[emission_trace] = line_item.quantity
+
+        root.sum_up()
+        return root
+    calculate_emissions.short_description = "Emissions"
+
 
     class Meta:
         verbose_name = "Product"
