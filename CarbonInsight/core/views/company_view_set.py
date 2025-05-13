@@ -115,6 +115,9 @@ class CompanyUserViewSet(
 ):
     serializer_class = UserUsernameSerializer
     permission_classes = [IsAuthenticated, IsCompanyMember]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ['username', 'email', 'first_name', 'last_name']
+    search_fields = ['username', 'email', 'first_name', 'last_name']
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -125,6 +128,9 @@ class CompanyUserViewSet(
         return get_object_or_404(Company, pk=self.kwargs['company_pk'])
 
     def get_queryset(self):
+        if self.request.user.is_anonymous:
+            # For unauthenticated users, return an empty queryset
+            return User.objects.none()
         return self.get_company().users.all()
 
     @extend_schema(
