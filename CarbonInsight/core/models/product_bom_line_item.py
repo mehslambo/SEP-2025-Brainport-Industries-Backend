@@ -27,6 +27,7 @@ class ProductBoMLineItem(models.Model):
     class Meta:
         verbose_name = "Product BoM line item"
         verbose_name_plural = "Product BoM line items"
+        unique_together = ("parent_product", "line_item_product")
 
     def __str__(self):
         return f"{self.parent_product.name}/{self.line_item_product.name} x{self.quantity}"
