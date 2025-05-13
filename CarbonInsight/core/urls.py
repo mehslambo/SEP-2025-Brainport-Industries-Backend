@@ -22,6 +22,7 @@ from rest_framework_nested.routers import NestedDefaultRouter
 from core.views import *
 from core.views.product_bom_line_item_view_set import ProductBoMLineItemViewSet
 from core.views.company_view_set import MyCompaniesViewSet
+from core.views.company_view_set import CompanyUserViewSet
 from core.views.product_view_set import ProductViewSet
 
 router = DefaultRouter()
@@ -35,6 +36,7 @@ router.register(r"reference/end_of_life", EndOfLifeEmissionReferenceViewSet, bas
 
 company_router = NestedDefaultRouter(router, r"companies", lookup="company")
 company_router.register(r"products", ProductViewSet)
+company_router.register(r"users", CompanyUserViewSet, basename="company-users")
 company_router.register(
     r"product_sharing_requests",
     ProductSharingRequestViewSet,
