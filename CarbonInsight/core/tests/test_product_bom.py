@@ -273,15 +273,43 @@ class ProductAPITest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_create_bom_line_item_other_company(self):
+        url = reverse("product-bom-list", args=[self.blue_company.id, self.magenta_paint.id])
+        response = self.client.post(url, {
+            "quantity": 1,
+            "line_item_product_id": self.red_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).exists())
+
+    def test_create_bom_line_item_other_company_crashtest(self):
+        url = reverse("product-bom-list", args=[self.red_company.id, self.magenta_paint.id])
+        response = self.client.post(url, {
+            "quantity": 1,
+            "line_item_product_id": self.red_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).exists())
+
     def test_update_bom_line_item(self):
         item1 = ProductBoMLineItem.objects.create(
             line_item_product=self.red_paint,
             parent_product=self.purple_paint,
-            quantity=1
+            quantity=2
         )
 
         url = reverse("product-bom-detail", args=[
-            self.red_company_user.id,
+            self.red_company.id,
             self.purple_paint.id,
             item1.id
         ])
@@ -300,5 +328,347 @@ class ProductAPITest(APITestCase):
         self.assertFalse(ProductBoMLineItem.objects.filter(
             line_item_product=self.red_paint,
             parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+
+    def test_update_bom_line_item_missing_quantity(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.put(url, {
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+
+    def test_update_bom_line_item_missing_line_item_product_id(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.put(url, {
+            "quantity": 1
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+
+    def test_update_bom_line_item_other_company(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.blue_company.id,
+            self.magenta_paint.id,
+            item1.id
+        ])
+
+        response = self.client.put(url, {
+            "quantity": 1,
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.blue_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        ).exists())
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        ).exists())
+
+    def test_update_bom_line_item_other_company_crashtest(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.magenta_paint.id,
+            item1.id
+        ])
+
+        response = self.client.put(url, {
+            "quantity": 1,
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.blue_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        ).exists())
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        ).exists())
+
+    def test_partial_update_bom_line_item(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.patch(url, {
+            "quantity": 1,
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.blue_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).exists())
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+
+    def test_partial_update_bom_line_item_quantity_only(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.patch(url, {
+            "quantity": 2
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).exists())
+
+    def test_partial_update_bom_line_item_line_item_product_id_only(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.patch(url, {
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.blue_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+
+    def test_partial_update_bom_line_item_other_company(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.blue_company.id,
+            self.magenta_paint.id,
+            item1.id
+        ])
+
+        response = self.client.patch(url, {
+            "quantity": 1,
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.blue_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        ).exists())
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        ).exists())
+
+    def test_partial_update_bom_line_item_other_company_crashtest(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.magenta_paint.id,
+            item1.id
+        ])
+
+        response = self.client.patch(url, {
+            "quantity": 1,
+            "line_item_product_id": self.blue_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.blue_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        ).exists())
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=2
+        ).exists())
+
+    def test_partial_update_bom_empty_req(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.patch(url, {
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=2
+        ).exists())
+
+    def test_delete_bom_line_item(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item1.id
+        ])
+
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).exists())
+
+    def test_delete_bom_line_item_other_company(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.blue_company.id,
+            self.magenta_paint.id,
+            item1.id
+        ])
+
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        ).exists())
+
+    def test_delete_bom_line_item_other_company_crashtest(self):
+        item1 = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
+            quantity=1
+        )
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.magenta_paint.id,
+            item1.id
+        ])
+
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.magenta_paint,
             quantity=1
         ).exists())
