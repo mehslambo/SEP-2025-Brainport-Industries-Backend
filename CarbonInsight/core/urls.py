@@ -21,9 +21,11 @@ from rest_framework_nested.routers import NestedDefaultRouter
 
 from core.views import *
 from core.views.product_bom_line_item_view_set import ProductBoMLineItemViewSet
+from core.views.company_view_set import MyCompaniesViewSet
 from core.views.product_view_set import ProductViewSet
 
 router = DefaultRouter()
+router.register(r"companies/my", MyCompaniesViewSet, basename="companies-my")
 router.register(r"companies", CompanyViewSet)
 router.register(r"reference/transport", TransportEmissionReferenceViewSet, basename="transport-reference")
 router.register(r"reference/user_energy", UserEnergyEmissionReferenceViewSet, basename="user-energy-reference")
