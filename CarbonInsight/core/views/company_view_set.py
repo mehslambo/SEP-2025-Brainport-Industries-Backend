@@ -24,13 +24,6 @@ class CompanyViewSet(viewsets.ModelViewSet):
     filterset_fields = ['name', 'vat_number', 'business_registration_number']
     search_fields = ['name', 'vat_number', 'business_registration_number']
 
-    def get_serializer_class(self):
-        if self.action in ["add_user", "remove_user"]:
-            return UserUsernameSerializer
-        if self.action in ["list_users"]:
-            return UserSerializer
-        return super().get_serializer_class()
-
     def perform_create(self, serializer):
         company = serializer.save()
         user = self.request.user
@@ -93,20 +86,6 @@ class CompanyViewSet(viewsets.ModelViewSet):
     def destroy(self, *args, **kwargs):
         return super().destroy(*args, **kwargs)
 
-    @extend_schema(
-        tags=["Companies"],
-        summary="List companies the current user belongs to"
-    )
-    @action(
-        detail=False,
-        methods=["get"],
-        permission_classes=[IsAuthenticated]
-    )
-    def my(self, request):
-        queryset = request.user.companies.all()
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
-
 class CompanyUserViewSet(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -167,3 +146,27 @@ class CompanyUserViewSet(
         except CompanyMembership.DoesNotExist:
             return Response({'detail': 'Membership not found'}, status=status.HTTP_404_NOT_FOUND)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+class MyCompaniesViewSet(
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = CompanySerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ["name", "vat_number", "business_registration_number"]
+    search_fields = ["name", "vat_number", "business_registration_number"]
+
+    def get_queryset(self):
+        if self.request.user.is_anonymous:
+            # This if is needed for the schema generation
+            return Company.objects.none()
+        # Return only companies for the current user
+        return self.request.user.companies.all()
+
+    @extend_schema(
+        tags=["Companies"],
+        summary="List companies the current user belongs to"
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
