@@ -229,7 +229,7 @@ class CompanyAPITests(APITestCase):
     def test_list_companies_my(self):
         CompanyMembership.objects.create(user=self.red_company_user1, company=self.green_company)
 
-        self.red_company = Company.objects.create(
+        self.blue_company = Company.objects.create(
             name="Blue company BV",
             vat_number="VATBLUE",
             business_registration_number="NL9876543"
