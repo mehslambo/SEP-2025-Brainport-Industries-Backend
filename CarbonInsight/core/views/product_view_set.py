@@ -9,6 +9,7 @@ from rest_framework.response import Response
 
 from core.models import Product, Company
 from core.permissions import ProductPermission
+from core.serializers.emission_trace_serializer import EmissionTraceSerializer
 from core.serializers.product_serializer import ProductSerializer
 from core.serializers.product_sharing_request_serializer import ProductSharingRequestRequestAccessSerializer
 
@@ -23,6 +24,8 @@ class ProductViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action in ["request_access"]:
             return ProductSharingRequestRequestAccessSerializer
+        if self.action in ["emission_traces"]:
+            return EmissionTraceSerializer
         return super().get_serializer_class()
 
     def get_parent_company(self):
@@ -138,3 +141,17 @@ class ProductViewSet(viewsets.ModelViewSet):
                 {"detail": str(e)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Get emission traces for a product",
+        description=(
+            "Retrieve the emission traces for a specific product by its ID."
+        )
+    )
+    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, ProductPermission])
+    def emission_traces(self, request, *args, **kwargs):
+        product = self.get_object()
+        emission_trace = product.get_emission_trace()
+        serializer = self.get_serializer(emission_trace)
+        return Response(serializer.data)

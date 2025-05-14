@@ -3,7 +3,7 @@ from django.db import models
 from django.db.models import Q
 
 from .emission import Emission
-from .emission_trace import EmissionTrace, EmissionTraceMentionClass
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention
 from .lifecycle_stage import LifecycleStage
 
 
@@ -64,7 +64,10 @@ class UserEnergyEmissionReference(models.Model):
         # Go through all factors and add them to the root
         for factor in self.reference_factors.all():
             root.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
-        root.mentions.append((EmissionTraceMentionClass.INFORMATION, "Estimated values"))
+        root.mentions.append(EmissionTraceMention(
+            mention_class=EmissionTraceMentionClass.INFORMATION,
+            message="Estimated values"
+        ))
         return root
 
     def __str__(self):

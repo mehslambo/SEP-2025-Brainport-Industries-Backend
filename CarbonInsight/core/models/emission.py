@@ -1,7 +1,7 @@
 from django.db import models
 from polymorphic.models import PolymorphicModel
 
-from .emission_trace import EmissionTrace, EmissionTraceMentionClass
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention
 from .lifecycle_stage import LifecycleStage
 
 
@@ -30,14 +30,18 @@ class Emission(PolymorphicModel):
         if self.override_factors.exists():
             emission_trace.emissions_subtotal.clear()
             emission_trace.methodology = "User-provided values"
-            emission_trace.mentions.append(
-                (EmissionTraceMentionClass.WARNING, "CarbonInsight cannot validate these values"))
+            emission_trace.mentions.append(EmissionTraceMention(
+                mention_class = EmissionTraceMentionClass.WARNING,
+                message = "Emission factors are overridden by user-provided values"
+            ))
             for factor in self.override_factors.all():
                 emission_trace.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
 
         for line_item in self.line_items.all():
-            emission_trace.mentions.append(
-                (EmissionTraceMentionClass.INFORMATION, f"Used by {line_item.line_item_product.name}"))
+            emission_trace.mentions.append(EmissionTraceMention(
+                mention_class = EmissionTraceMentionClass.INFORMATION,
+                message = f"Used by {line_item.line_item_product.name}"
+            ))
         return emission_trace
     get_emission_trace.short_description = "Emissions"
 

@@ -2,7 +2,7 @@ from copy import deepcopy, copy
 from dataclasses import field, dataclass
 from enum import Enum
 from numbers import Number
-from typing import Optional, List, Dict, Tuple
+from typing import Optional, List, Dict, Tuple, Set
 
 from core.models.lifecycle_stage import LifecycleStage
 
@@ -11,6 +11,21 @@ class EmissionTraceMentionClass(Enum):
     WARNING = "Warning"
     ERROR = "Error"
 
+@dataclass
+class EmissionTraceMention:
+    mention_class: EmissionTraceMentionClass
+    message: str
+
+    def __str__(self):
+        return f"{self.mention_class}: {self.message}"
+
+@dataclass
+class EmissionTraceChild:
+    emission_trace: 'EmissionTrace'
+    quantity: float
+
+    def __str__(self):
+        return f"{self.quantity}x {self.emission_trace}"
 
 @dataclass
 class EmissionTrace:
@@ -19,8 +34,8 @@ class EmissionTrace:
     # This contains the emissions up to this stage
     emissions_subtotal: Dict[LifecycleStage, float] = field(default_factory=dict)
     # key = LifecycleStage; value = quantity
-    children: Dict['EmissionTrace', float] = field(default_factory=dict)
-    mentions: List[Tuple[EmissionTraceMentionClass, str]] = field(default_factory=list)
+    children: Set[EmissionTraceChild] = field(default_factory=set)
+    mentions: List[EmissionTraceMention] = field(default_factory=list)
 
     def __str__(self):
         return f"EmissionTrace(label={self.label}, emissions={self.emissions_subtotal}, children={self.children})"
