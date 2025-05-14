@@ -17,9 +17,13 @@ class EmissionBoMLinkAdminInline(admin.TabularInline):
 class EmissionAdmin(VersionAdmin, PolymorphicParentModelAdmin):
     base_model = Emission  # Optional, explicitly set here.
     child_models = (MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission)
-    list_display = ("parent_product", "get_emission_trace")
+    list_display = ("parent_product", "get_emission_total", "get_emission_trace")
     list_filter = (PolymorphicChildModelFilter,)  # This is optional.
     inlines = [EmissionBoMLinkAdminInline]
+
+    def get_emission_total(self, emission:Emission) -> float:
+        return emission.get_emission_trace().total
+    get_emission_total.short_description = "Total emissions"
 
 
 class EmissionChildAdmin(PolymorphicChildModelAdmin):
@@ -28,6 +32,10 @@ class EmissionChildAdmin(PolymorphicChildModelAdmin):
 
     # By using these `base_...` attributes instead of the regular ModelAdmin `form` and `fieldsets`,
     # the additional fields of the child models are automatically added to the admin form.
+
+    def get_emission_total(self, emission:Emission) -> float:
+        return emission.get_emission_trace().total
+    get_emission_total.short_description = "Total emissions"
 
 @admin.register(MaterialEmission)
 class MaterialEmissionAdmin(VersionAdmin, EmissionChildAdmin):

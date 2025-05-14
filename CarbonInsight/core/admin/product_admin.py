@@ -40,7 +40,7 @@ class ProductSharingRequestInline(admin.TabularInline):
 @admin.register(Product)
 class ProductAdmin(VersionAdmin):
     model = Product
-    list_display = ("name", "supplier", "manufacturer", "sku", "get_emission_trace")
+    list_display = ("name", "supplier", "manufacturer", "sku", "get_emission_total", "get_emission_trace")
     search_fields = ("name", "supplier__name", "manufacturer", "sku",)
     ordering = ("name",)
     list_filter = (
@@ -48,3 +48,7 @@ class ProductAdmin(VersionAdmin):
         ("is_public", admin.BooleanFieldListFilter),
     )
     inlines = [ProductSharingRequestInline, ProductBoMLineItemInline, ProductBoMLineItemUsedInInline]
+
+    def get_emission_total(self, product:Product) -> float:
+        return product.get_emission_trace().total
+    get_emission_total.short_description = "Total emissions"
