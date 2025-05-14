@@ -17,7 +17,7 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductBoMLineItem
-        fields = ("id", "quantity", "line_item_product", "line_item_product_id", "parent_product", "get_emission_trace", "product_sharing_request_status")
+        fields = ("id", "quantity", "line_item_product", "line_item_product_id", "parent_product", "product_sharing_request_status")
         read_only_fields = ("parent_product", "line_item_product")
 
     def get_product_sharing_request_status(self, obj:ProductBoMLineItem) -> Union[ProductSharingRequestStatus, Literal["Not requested"]]:
