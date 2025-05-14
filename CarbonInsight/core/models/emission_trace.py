@@ -19,6 +19,9 @@ class EmissionTraceMention:
     def __str__(self):
         return f"{self.mention_class}: {self.message}"
 
+    def __hash__(self):
+        return hash((self.mention_class, self.message))
+
 @dataclass
 class EmissionTraceChild:
     emission_trace: 'EmissionTrace'
@@ -26,6 +29,9 @@ class EmissionTraceChild:
 
     def __str__(self):
         return f"{self.quantity}x {self.emission_trace}"
+
+    def __hash__(self):
+        return hash((self.emission_trace, self.quantity))
 
 @dataclass
 class EmissionTrace:
@@ -41,7 +47,7 @@ class EmissionTrace:
         return f"EmissionTrace(label={self.label}, emissions={self.emissions_subtotal}, children={self.children})"
 
     def __hash__(self):
-        return hash((self.label, self.methodology, frozenset(self.emissions_subtotal.items()), frozenset(self.children.items())))
+        return hash((self.label, tuple(self.emissions_subtotal.items()), tuple(self.children), tuple(self.mentions)))
 
     def __mul__(self, quantity:float) -> 'EmissionTrace':
         if not isinstance(quantity, float):
@@ -62,12 +68,12 @@ class EmissionTrace:
         return et
 
     def sum_up(self):
-        for child, quantity in self.children:
-            for lifecycle_stage, value in child.emissions_subtotal.items():
+        for child in self.children:
+            for lifecycle_stage, value in child.emission_trace.emissions_subtotal.items():
                 if lifecycle_stage in self.emissions_subtotal:
-                    self.emissions_subtotal[lifecycle_stage] += value * quantity
+                    self.emissions_subtotal[lifecycle_stage] += value * child.quantity
                 else:
-                    self.emissions_subtotal[lifecycle_stage] = value * quantity
+                    self.emissions_subtotal[lifecycle_stage] = value * child.quantity
 
     def __float__(self):
         return float(sum(self.emissions_subtotal.values()))
