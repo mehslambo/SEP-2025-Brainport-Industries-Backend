@@ -187,7 +187,7 @@ class ProductViewSet(viewsets.ModelViewSet):
            )
         ai_response = generate_ai_response(
             model="gpt-4o",
-            instructions="Provide recommendations to reduce carbon emissions. The product has ",
+            instructions=instructions,
             _input=prompt,
         )
 
