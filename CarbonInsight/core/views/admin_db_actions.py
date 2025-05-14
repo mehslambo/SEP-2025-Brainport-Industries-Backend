@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from core.models import Company, CompanyMembership, MaterialEmission, MaterialEmissionReference, Product, \
     ProductBoMLineItem, TransportEmission, TransportEmissionReference, Emission, MaterialEmissionReferenceFactor, \
-    TransportEmissionReferenceFactor
+    TransportEmissionReferenceFactor, EmissionBoMLink
 from core.models.lifecycle_stage import LifecycleStage
 
 User = get_user_model()
@@ -152,6 +152,10 @@ def populate_db(request):
         weight=0.5,
         reference=transport_air,
     )
+    EmissionBoMLink.objects.create(
+        emission=iphone_line_processor_transport,
+        line_item=iphone_line_processor,
+    )
     iphone_line_camera = ProductBoMLineItem.objects.create(
         parent_product=iphone,
         line_item_product=camera,
@@ -163,6 +167,10 @@ def populate_db(request):
         weight=0.2,
         reference=transport_road,
     )
+    EmissionBoMLink.objects.create(
+        emission=iphone_line_camera_transport,
+        line_item=iphone_line_camera,
+    )
     iphone_line_display = ProductBoMLineItem.objects.create(
         parent_product=iphone,
         line_item_product=display,
@@ -173,6 +181,10 @@ def populate_db(request):
         distance=800,
         weight=0.3,
         reference=transport_road,
+    )
+    EmissionBoMLink.objects.create(
+        emission=iphone_line_display_transport,
+        line_item=iphone_line_display,
     )
 
     # Log in as the admin user

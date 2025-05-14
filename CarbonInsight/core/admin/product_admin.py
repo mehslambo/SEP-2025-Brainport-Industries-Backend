@@ -13,7 +13,7 @@ class ProductSharingRequestInline(admin.TabularInline):
 @admin.register(Product)
 class ProductAdmin(VersionAdmin):
     model = Product
-    list_display = ("name", "supplier", "manufacturer", "sku", "calculate_emissions")
+    list_display = ("name", "supplier", "manufacturer", "sku", "get_emission_trace")
     search_fields = ("name", "supplier__name", "manufacturer", "sku",)
     ordering = ("name",)
     list_filter = (

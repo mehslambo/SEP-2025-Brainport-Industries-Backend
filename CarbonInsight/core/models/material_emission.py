@@ -3,7 +3,7 @@ from django.db import models
 from django.db.models import Q
 
 from .emission import Emission
-from .emission_trace import EmissionTrace
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass
 from .lifecycle_stage import LifecycleStage
 
 
@@ -17,16 +17,15 @@ class MaterialEmission(Emission):
         related_name="material_emissions",
     )
 
-    def calculate_emissions(self) -> EmissionTrace:
-        reference_emission_trace = self.reference.calculate_emissions()
+    def _get_emission_trace(self) -> EmissionTrace:
+        reference_emission_trace = self.reference.get_emission_trace()
 
         # Multiply by the factor
         reference_multiplied_factor = reference_emission_trace * self.weight
-        reference_multiplied_factor.label = f"Material emission for one {self.parent_product.name}"
+        reference_multiplied_factor.label = f"Material emission"
         reference_multiplied_factor.methodology = f"{self.weight}kg * {self.reference.name}"
 
         return reference_multiplied_factor
-    calculate_emissions.short_description = "Emissions"
 
     class Meta:
         verbose_name = "Material emission"
@@ -57,11 +56,15 @@ class MaterialEmissionReference(models.Model):
             ),
         ]
 
-    def calculate_emissions(self) -> EmissionTrace:
-        root = EmissionTrace(label=f"Material emission reference {self.name}")
+    def get_emission_trace(self) -> EmissionTrace:
+        root = EmissionTrace(
+            label=f"Reference values for {self.name}",
+            methodology=f"Database lookup",
+        )
         # Go through all factors and add them to the root
         for factor in self.reference_factors.all():
             root.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
+        root.mentions.append((EmissionTraceMentionClass.INFORMATION, "Estimated values"))
         return root
 
     def __str__(self):

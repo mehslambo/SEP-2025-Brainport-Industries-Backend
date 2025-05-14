@@ -2,13 +2,13 @@ from django.contrib import admin
 from polymorphic.admin import PolymorphicChildModelFilter, PolymorphicParentModelAdmin, PolymorphicChildModelAdmin
 from reversion.admin import VersionAdmin
 
-from core.models import Emission, EndOfLifeEmission, MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission
+from core.models import Emission, MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission
 
 @admin.register(Emission)
 class EmissionAdmin(VersionAdmin, PolymorphicParentModelAdmin):
     base_model = Emission  # Optional, explicitly set here.
-    child_models = (EndOfLifeEmission, MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission)
-    list_display = ("parent_product", "calculate_emissions")
+    child_models = (MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission)
+    list_display = ("parent_product", "get_emission_trace")
     list_filter = (PolymorphicChildModelFilter,)  # This is optional.
 
 
@@ -17,13 +17,6 @@ class EmissionChildAdmin(PolymorphicChildModelAdmin):
 
     # By using these `base_...` attributes instead of the regular ModelAdmin `form` and `fieldsets`,
     # the additional fields of the child models are automatically added to the admin form.
-
-@admin.register(EndOfLifeEmission)
-class EndOfLifeEmissionAdmin(VersionAdmin, EmissionChildAdmin):
-    base_model = EndOfLifeEmission
-    list_display = EmissionAdmin.list_display + ("weight", "reference")
-    list_filter = ("reference",)
-    show_in_index = True
 
 @admin.register(MaterialEmission)
 class MaterialEmissionAdmin(VersionAdmin, EmissionChildAdmin):

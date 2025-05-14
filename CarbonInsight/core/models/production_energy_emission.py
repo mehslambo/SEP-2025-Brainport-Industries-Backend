@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 
 from .emission import Emission
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass
 from .lifecycle_stage import LifecycleStage
 
 
@@ -16,9 +17,15 @@ class ProductionEnergyEmission(Emission):
         related_name="production_emissions",
     )
 
-    def calculate_emissions(self) -> dict[LifecycleStage, float]:
-        return {LifecycleStage.OTHER: 0}
-    calculate_emissions.short_description = "Emissions"
+    def _get_emission_trace(self) -> EmissionTrace:
+        reference_emission_trace = self.reference.get_emission_trace()
+
+        # Multiply by the factor
+        reference_multiplied_factor = reference_emission_trace * self.energy_consumption
+        reference_multiplied_factor.label = f"Production energy consumption emission"
+        reference_multiplied_factor.methodology = f"{self.energy_consumption}kWh * {self.reference.name}"
+
+        return reference_multiplied_factor
 
     class Meta:
         verbose_name = "Production energy emission"
@@ -48,6 +55,17 @@ class ProductionEnergyEmissionReference(models.Model):
                 name='common_or_technical_name_not_null_production_energy_reference'
             ),
         ]
+
+    def get_emission_trace(self) -> EmissionTrace:
+        root = EmissionTrace(
+            label=f"Reference values for {self.name}",
+            methodology=f"Database lookup",
+        )
+        # Go through all factors and add them to the root
+        for factor in self.reference_factors.all():
+            root.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
+        root.mentions.append((EmissionTraceMentionClass.INFORMATION, "Estimated values"))
+        return root
 
     def __str__(self):
         return self.name

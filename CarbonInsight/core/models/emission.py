@@ -1,6 +1,7 @@
 from django.db import models
 from polymorphic.models import PolymorphicModel
 
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass
 from .lifecycle_stage import LifecycleStage
 
 
@@ -21,14 +22,31 @@ class Emission(PolymorphicModel):
         self.full_clean()
         super().save(*args, **kwargs)
 
-    def calculate_emissions(self) -> dict[LifecycleStage, float]:
-        if False:  # TODO: Replace with lookup on EmissionOverrideFactor. If any factors exist, return them instead.
-            return {LifecycleStage.OTHER: 0}
-        return self.get_real_instance().calculate_emissions()
-    calculate_emissions.short_description = "Emissions"
+    def get_emission_trace(self) -> EmissionTrace:
+        emission_trace = self.get_real_instance()._get_emission_trace()
+
+        # Check if there are any EmissionOverrideFactors
+        # If so, replace the emission trace with the overridden values
+        if self.override_factors.exists():
+            emission_trace.emissions_subtotal.clear()
+            emission_trace.methodology = "User-provided values"
+            emission_trace.mentions.append(
+                (EmissionTraceMentionClass.WARNING, "CarbonInsight cannot validate these values"))
+            for factor in self.override_factors.all():
+                emission_trace.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
+
+        for line_item in self.line_items.all():
+            emission_trace.mentions.append(
+                (EmissionTraceMentionClass.INFORMATION, f"Used by {line_item.line_item_product.name}"))
+        return emission_trace
+    get_emission_trace.short_description = "Emissions"
+
+    def _get_emission_trace(self) -> EmissionTrace:
+        # This is a placeholder for the actual implementation
+        raise NotImplementedError("Subclasses must implement this method")
 
     def __str__(self):
-        return f"{self.parent_product.name} has {self.calculate_emissions()} gCO2e"
+        return f"{self.parent_product.name} has {self.get_emission_trace()} gCO2e"
     
 class EmissionOverrideFactor(models.Model):
     emission = models.ForeignKey(

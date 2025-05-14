@@ -5,9 +5,9 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.contenttypes.fields import GenericRelation
 
-from .emission_trace import EmissionTrace
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass
 from .lifecycle_stage import LifecycleStage
-from .product_sharing_request import ProductSharingRequest
+from .product_sharing_request import ProductSharingRequest, ProductSharingRequestStatus
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ class Product(models.Model):
             requester=requester,
         )
 
-    def calculate_emissions(self) -> EmissionTrace:
+    def get_emission_trace(self) -> EmissionTrace:
         root = EmissionTrace(
             label=f"Product: {self.name}",
             methodology=f"Sum up all the product-level emissions and its line items' emissions."
@@ -52,19 +52,41 @@ class Product(models.Model):
             if emission_obj_real is None:
                 logger.warning(f"Emission {emission_obj} has no content object.")
                 continue
-            emission_trace = emission_obj_real.calculate_emissions()
+            emission_trace = emission_obj_real.get_emission_trace()
             root.children[emission_trace] = emission_obj_real.quantity
 
         # Add emissions from line items
         for line_item in self.line_items.all():
+            # Check if the line item is shared and if the request is accepted
+            if line_item.product_sharing_request is None:
+                emission_trace = EmissionTrace(label=f"Product: {self.name}")
+                emission_trace.mentions.append((EmissionTraceMentionClass.ERROR,
+                                                "You have not requested access to this product's PCF data yet."))
+                continue
+
+            if line_item.product_sharing_request.status == ProductSharingRequestStatus.PENDING:
+                emission_trace = EmissionTrace(label=f"Product: {self.name}")
+                emission_trace.mentions.append(
+                    (EmissionTraceMentionClass.ERROR,
+                     f"{line_item.product_sharing_request.supplier.name} "
+                     f"has not accepted your PCF data sharing request yet."))
+                continue
+
+            if line_item.product_sharing_request.status == ProductSharingRequestStatus.REJECTED:
+                emission_trace = EmissionTrace(label=f"Product: {self.name}")
+                emission_trace.mentions.append(
+                    (EmissionTraceMentionClass.ERROR,
+                     f"{line_item.product_sharing_request.supplier.name} has rejected your PCF data sharing request."))
+                continue
+
             # Get the line item's emissions
-            emission_trace = line_item.line_item_product.calculate_emissions()
+            emission_trace = line_item.line_item_product.get_emission_trace()
             # Add the line item to the root
             root.children[emission_trace] = line_item.quantity
 
         root.sum_up()
         return root
-    calculate_emissions.short_description = "Emissions"
+    get_emission_trace.short_description = "Emissions"
 
 
     class Meta:
