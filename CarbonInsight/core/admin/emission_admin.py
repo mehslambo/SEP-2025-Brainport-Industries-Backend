@@ -2,7 +2,16 @@ from django.contrib import admin
 from polymorphic.admin import PolymorphicChildModelFilter, PolymorphicParentModelAdmin, PolymorphicChildModelAdmin
 from reversion.admin import VersionAdmin
 
-from core.models import Emission, MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission
+from core.models import Emission, MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission, \
+    EmissionBoMLink
+
+
+class EmissionBoMLinkAdminInline(admin.TabularInline):
+    model = EmissionBoMLink
+    fields = ("line_item",)
+    extra = 0
+    verbose_name = "BoM line item link"
+    verbose_name_plural = "BoM line item links"
 
 @admin.register(Emission)
 class EmissionAdmin(VersionAdmin, PolymorphicParentModelAdmin):
@@ -10,10 +19,12 @@ class EmissionAdmin(VersionAdmin, PolymorphicParentModelAdmin):
     child_models = (MaterialEmission, ProductionEnergyEmission, TransportEmission, UserEnergyEmission)
     list_display = ("parent_product", "get_emission_trace")
     list_filter = (PolymorphicChildModelFilter,)  # This is optional.
+    inlines = [EmissionBoMLinkAdminInline]
 
 
 class EmissionChildAdmin(PolymorphicChildModelAdmin):
     base_model = Emission  # Optional, explicitly set here.
+    inlines = [EmissionBoMLinkAdminInline]
 
     # By using these `base_...` attributes instead of the regular ModelAdmin `form` and `fieldsets`,
     # the additional fields of the child models are automatically added to the admin form.
