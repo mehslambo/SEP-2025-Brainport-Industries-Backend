@@ -172,9 +172,9 @@ class ProductViewSet(viewsets.ModelViewSet):
         product: Product = self.get_object()
         user = request.user
         # Use the serializer
-        serializer = self.get_serializer(data=request.data)
+        serializer: AIConversationLogSerializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        prompt = serializer.validated_data.get("prompt")
+        user_prompt = serializer.validated_data.get("user_prompt")
 
         instructions = (
             f"Provide recommendations to reduce carbon emissions. "
@@ -188,14 +188,14 @@ class ProductViewSet(viewsets.ModelViewSet):
         ai_response = generate_ai_response(
             model="gpt-4o",
             instructions=instructions,
-            _input=prompt,
+            _input=user_prompt,
         )
 
         log = AIConversationLog.objects.create(
             product=product,
             user=user,
             instructions=instructions,
-            user_prompt=prompt,
+            user_prompt=user_prompt,
             response=ai_response,
         )
         serializer = self.get_serializer(log)
