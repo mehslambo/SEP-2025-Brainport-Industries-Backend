@@ -43,7 +43,7 @@ class Emission(PolymorphicModel):
                 message = f"Used by {line_item.line_item_product.name}"
             ))
         return emission_trace
-    get_emission_trace.short_description = "Emissions"
+    get_emission_trace.short_description = "Emissions trace"
 
     def _get_emission_trace(self) -> EmissionTrace:
         # This is a placeholder for the actual implementation
