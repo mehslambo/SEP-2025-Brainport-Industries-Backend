@@ -6,10 +6,12 @@ from openai import OpenAI, OpenAIError
 logger = logging.getLogger(__name__)
 
 def generate_ai_response(instructions:str, _input:str, model:str = "gpt-4o") -> str:
-    client = OpenAI(
-        # This is the default and can be omitted
-        api_key=os.environ.get("OPENAI_API_KEY"),
-    )
+    api_key = os.environ.get("OPENAI_API_KEY", None)
+    if api_key is None:
+        logger.error("OpenAI API key is not set.")
+        return "AI services are currently unavailable due to a missing API key."
+
+    client = OpenAI(api_key=api_key)
 
     try:
         response = client.responses.create(
