@@ -13,6 +13,7 @@ from .production_energy_reference_emission_admin import *
 from .transport_reference_emission_admin import *
 from .user_energy_emission_admin import *
 
+admin.site.register(AIConversationLog, admin.ModelAdmin)
 admin.site.register(EmissionBoMLink, VersionAdmin)
 admin.site.register(ProductBoMLineItem, VersionAdmin)
 admin.site.register(ProductSharingRequest, VersionAdmin)
