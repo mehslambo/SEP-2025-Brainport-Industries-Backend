@@ -3,7 +3,6 @@ from rest_framework import serializers
 
 from core.models import TransportEmission, EmissionOverrideFactor, MaterialEmission, UserEnergyEmission, \
     ProductionEnergyEmission
-from .product_bom_line_item_serializer import ProductBoMLineItemSerializer
 
 class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
     # allow DRF-Writable-Nested to match existing records on update
