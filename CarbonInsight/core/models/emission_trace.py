@@ -53,13 +53,25 @@ class EmissionTrace:
             lifecycle_stage: value * quantity for lifecycle_stage, value in self.emissions_subtotal.items()
         }
         et.children.clear()
-        et.children[self] = quantity
+        et.children.add(
+            EmissionTraceChild(
+                emission_trace=self,
+                quantity=quantity
+            )
+        )
         return et
 
     def sum_up(self):
-        for child, quantity in self.children.items():
+        for child, quantity in self.children:
             for lifecycle_stage, value in child.emissions_subtotal.items():
                 if lifecycle_stage in self.emissions_subtotal:
                     self.emissions_subtotal[lifecycle_stage] += value * quantity
                 else:
                     self.emissions_subtotal[lifecycle_stage] = value * quantity
+
+    def __float__(self):
+        return float(sum(self.emissions_subtotal.values()))
+
+    @property
+    def get_total(self) -> float:
+        return float(self)
