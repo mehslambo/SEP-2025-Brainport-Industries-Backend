@@ -91,6 +91,19 @@ class Product(models.Model):
             ))
 
         root.sum_up()
+
+        # Check if there are any EmissionOverrideFactors
+        # If so, replace the emission trace with the overridden values
+        if self.override_factors.exists():
+            root.emissions_subtotal.clear()
+            root.methodology = "User-provided values"
+            root.mentions.append(EmissionTraceMention(
+                mention_class=EmissionTraceMentionClass.WARNING,
+                message="Emission factors are overridden by user-provided values"
+            ))
+            for factor in self.override_factors.all():
+                root.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
+
         return root
     get_emission_trace.short_description = "Emissions"
 
