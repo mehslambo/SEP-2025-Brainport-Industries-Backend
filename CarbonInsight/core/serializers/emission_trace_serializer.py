@@ -10,6 +10,5 @@ class EmissionTraceSerializer(DataclassSerializer):
     class Meta:
         dataclass = EmissionTrace
 
-
     def get_total(self, obj: EmissionTrace) -> float:
-        return obj.get_total
+        return obj.total

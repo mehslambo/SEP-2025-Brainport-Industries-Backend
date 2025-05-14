@@ -23,11 +23,6 @@ class Product(models.Model):
     sku = models.CharField(max_length=255)
     # is_public describes whether the product is listed on the public catalogue
     is_public = models.BooleanField(default=True)
-    co_2_emissions_override = models.FloatField(
-        null=True,
-        blank=True,
-        validators=[MinValueValidator(0.0)],
-    )
 
     def request(self, requester: "Company", user: "User") -> "ProductSharingRequest":
         # Block requests to your own company
@@ -107,3 +102,16 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+class ProductEmissionOverrideFactor(models.Model):
+    emission = models.ForeignKey(
+        "Product",
+        on_delete=models.CASCADE,
+        related_name="override_factors",
+    )
+    lifecycle_stage = models.CharField(
+        max_length=255,
+        choices=LifecycleStage.choices,
+        default=LifecycleStage.OTHER,
+    )
+    co_2_emission_factor = models.FloatField()

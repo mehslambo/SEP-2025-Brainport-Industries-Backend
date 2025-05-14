@@ -73,5 +73,5 @@ class EmissionTrace:
         return float(sum(self.emissions_subtotal.values()))
 
     @property
-    def get_total(self) -> float:
+    def total(self) -> float:
         return float(self)
