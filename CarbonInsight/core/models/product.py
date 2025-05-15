@@ -103,7 +103,7 @@ class Product(models.Model):
                 message="Emission factors are overridden by user-provided values"
             ))
             for factor in self.override_factors.all():
-                root.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
+                root.emissions_subtotal[LifecycleStage(factor.lifecycle_stage)] = factor.co_2_emission_factor
 
         return root
     get_emission_trace.short_description = "Emissions trace"
