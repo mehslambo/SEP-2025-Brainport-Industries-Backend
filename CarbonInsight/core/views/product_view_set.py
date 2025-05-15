@@ -1,4 +1,5 @@
 from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets, status
 from django_filters.rest_framework import DjangoFilterBackend
@@ -156,3 +157,75 @@ class ProductViewSet(viewsets.ModelViewSet):
         emission_trace = product.get_emission_trace()
         serializer = self.get_serializer(emission_trace)
         return Response(serializer.data)
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Export product to AAS AASX format",
+        description=(
+                "Export the product data to AAS AASX format. "
+                "This includes its PCF and Digital Nameplate. "
+                "The AASX file will be returned as a downloadable attachment."
+        ),
+        responses={
+            (200, 'application/asset-administration-shell-package'): OpenApiTypes.BINARY,
+        }
+    )
+    @action(detail=True, methods=["get"],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="export/aas_aasx")
+    def aas_aasx(self, request, *args, **kwargs):
+        product = self.get_object()
+        file = product.export_to_aas_aasx()
+        return FileResponse(
+            file,
+            as_attachment=True,
+            filename=f"{product.name}.aasx"
+        )
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Export product to AAS XML format",
+        description=(
+                "Export the product data to AAS XML format. "
+                "This includes its PCF and Digital Nameplate. "
+                "The XML file will be returned as a downloadable attachment."
+        ),
+        responses={
+            (200, 'application/xml'): OpenApiTypes.STR,
+        }
+    )
+    @action(detail=True, methods=["get"],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="export/aas_xml")
+    def aas_xml(self, request, *args, **kwargs):
+        product = self.get_object()
+        file = product.export_to_aas_xml()
+        return FileResponse(
+            file,
+            as_attachment=True,
+            filename=f"{product.name}.xml"
+        )
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Export product to AAS JSON format",
+        description=(
+                "Export the product data to AAS JSON format. "
+                "This includes its PCF and Digital Nameplate. "
+                "The JSON file will be returned as a downloadable attachment."
+        ),
+        responses={
+            (200, 'application/json'): OpenApiTypes.STR,
+        }
+    )
+    @action(detail=True, methods=["get"],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="export/aas_json")
+    def aas_json(self, request, *args, **kwargs) -> FileResponse:
+        product = self.get_object()
+        file = product.export_to_aas_json()
+        return FileResponse(
+            file,
+            as_attachment=True,
+            filename=f"{product.name}.json"
+        )
