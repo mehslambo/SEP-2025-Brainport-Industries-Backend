@@ -1,11 +1,9 @@
 import sys
 
-from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from core.models import *
 from .company_admin import CompanyAdmin
-from .company_membership_admin import CompanyMembershipAdmin
 from .product_admin import ProductAdmin
 from .emission_admin import *
 from .material_emission_reference_admin import *
@@ -13,8 +11,6 @@ from .production_energy_reference_emission_admin import *
 from .transport_reference_emission_admin import *
 from .user_energy_emission_admin import *
 
-admin.site.register(EmissionBoMLink, VersionAdmin)
-admin.site.register(ProductBoMLineItem, VersionAdmin)
 admin.site.register(ProductSharingRequest, VersionAdmin)
 admin.site.register(User, UserAdmin)
 
