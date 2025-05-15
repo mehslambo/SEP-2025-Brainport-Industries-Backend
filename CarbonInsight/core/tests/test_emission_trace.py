@@ -6,7 +6,7 @@ from core.models import CompanyMembership, Product, ProductBoMLineItem, User, Ma
     MaterialEmissionReferenceFactor, MaterialEmission, TransportEmissionReference, TransportEmissionReferenceFactor, \
     TransportEmission, EmissionBoMLink, emission_trace, ProductionEnergyEmissionReference, UserEnergyEmissionReference, \
     ProductionEnergyEmission, UserEnergyEmission, ProductionEnergyEmissionReferenceFactor, \
-    UserEnergyEmissionReferenceFactor
+    UserEnergyEmissionReferenceFactor, ProductSharingRequest, ProductSharingRequestStatus, EmissionOverrideFactor
 from core.models.company import Company
 from core.models.emission_trace import EmissionTrace
 from core.models.lifecycle_stage import LifecycleStage
@@ -118,13 +118,13 @@ class EmissionTraceTestCase(APITestCase):
             weight=0.3,
             reference=glass_material,
         )
-        iphone = Product.objects.create(
+        self.iphone = Product.objects.create(
             name="iPhone 17",
             description="Latest iPhone model",
             supplier=apple
         )
         iphone_line_processor = ProductBoMLineItem.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             line_item_product=self.processor,
             quantity=1
         )
@@ -147,7 +147,7 @@ class EmissionTraceTestCase(APITestCase):
             co_2_emission_factor=0.05,
         )
         self.iphone_line_processor_transport = TransportEmission.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             distance=2000,
             weight=0.5,
             reference=self.transport_air,
@@ -157,12 +157,12 @@ class EmissionTraceTestCase(APITestCase):
             line_item=iphone_line_processor,
         )
         iphone_line_camera = ProductBoMLineItem.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             line_item_product=camera,
             quantity=3
         )
         iphone_line_camera_transport = TransportEmission.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             distance=500,
             weight=0.2,
             reference=transport_road,
@@ -172,12 +172,12 @@ class EmissionTraceTestCase(APITestCase):
             line_item=iphone_line_camera,
         )
         iphone_line_display = ProductBoMLineItem.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             line_item_product=display,
             quantity=1
         )
         iphone_line_display_transport = TransportEmission.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             distance=800,
             weight=0.3,
             reference=transport_road,
@@ -193,9 +193,14 @@ class EmissionTraceTestCase(APITestCase):
             co_2_emission_factor=0.4,
         )
         self.iphone_assembly_emission = ProductionEnergyEmission.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             energy_consumption=2000,
             reference=self.assembly_line_reference,
+        )
+        EmissionOverrideFactor.objects.create(
+            emission=self.iphone_assembly_emission,
+            lifecycle_stage=LifecycleStage.A3,
+            co_2_emission_factor=0.2,
         )
         self.charging_phone = UserEnergyEmissionReference.objects.create(common_name="Charging phone")
         UserEnergyEmissionReferenceFactor.objects.create(
@@ -204,9 +209,19 @@ class EmissionTraceTestCase(APITestCase):
             co_2_emission_factor=0.2,
         )
         self.iphone_charging_emission = UserEnergyEmission.objects.create(
-            parent_product=iphone,
+            parent_product=self.iphone,
             energy_consumption=500,
-            reference=self.charging_phone,
+            reference=self.charging_phone
+        )
+        ProductSharingRequest.objects.create(
+            product = camera,
+            requester = apple,
+            status = ProductSharingRequestStatus.ACCEPTED
+        )
+        ProductSharingRequest.objects.create(
+            product=self.processor,
+            requester=apple,
+            status=ProductSharingRequestStatus.REJECTED
         )
 
 
@@ -314,10 +329,32 @@ class EmissionTraceTestCase(APITestCase):
         self.assertEqual(returned_trace.label, "User energy consumption emission")
         self._check_emission_trace(returned_trace, emission.energy_consumption)
 
-    def test_product_get_emission(self):
+    def test_product_get_emission_no_sub_product(self):
         product = self.processor
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = product.get_emission_trace()
         self.assertEqual(returned_trace.label, f"Product: {product.name}")
         #Pass quantity as 1 since the method only needs to sum up the sub-totals of children without multiplication
         self._check_emission_trace(returned_trace, 1)
+
+    def test_product_get_emission(self):
+        product = self.iphone
+        # Call for .get_emission_trace and check if the returned trace's item is correct
+        returned_trace = product.get_emission_trace()
+        self.assertEqual(returned_trace.label, f"Product: {product.name}")
+        #Pass quantity as 1 since the method only needs to sum up the sub-totals of children without multiplication
+        self._check_emission_trace(returned_trace, 1)
+
+    def test_product_get_emission_product_sharing_checks(self):
+        product = self.iphone
+        # Call for .get_emission_trace and check if the returned trace's item is correct
+        returned_trace = product.get_emission_trace()
+
+        for child in returned_trace.children:
+            return
+
+    def test_product_get_emission_product_sharing_checks(self):
+        product = self.iphone
+        # Call for .get_emission_trace and check if the returned trace's item is correct
+        returned_trace = product.get_emission_trace()
+        pass
