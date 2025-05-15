@@ -1,5 +1,6 @@
 from basyx.aas.adapter.http import JsonResponse
 from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -28,10 +29,7 @@ class ProductExportViewSet(viewsets.GenericViewSet):
             "The AASX file will be returned as a downloadable attachment."
         ),
         responses={
-            200: OpenApiResponse(
-                response=FileResponse,
-                description="AAS AASX file"
-            )
+            (200, 'application/asset-administration-shell-package'): OpenApiTypes.BINARY,
         }
     )
     @action(detail=True, methods=["get"])
@@ -53,10 +51,7 @@ class ProductExportViewSet(viewsets.GenericViewSet):
             "The XML file will be returned as a downloadable attachment."
         ),
         responses={
-            200: OpenApiResponse(
-                response=bytes,
-                description="AAS JSON file"
-            )
+            (200, 'application/xml'): OpenApiTypes.STR,
         }
     )
     @action(detail=True, methods=["get"])
@@ -78,14 +73,11 @@ class ProductExportViewSet(viewsets.GenericViewSet):
             "The JSON file will be returned as a downloadable attachment."
         ),
         responses={
-            200: OpenApiResponse(
-                response=FileResponse,
-                description="AAS JSON file"
-            )
+            (200, 'application/json'): OpenApiTypes.STR,
         }
     )
     @action(detail=True, methods=["get"])
-    def aas_json(self, request, *args, **kwargs):
+    def aas_json(self, request, *args, **kwargs) -> FileResponse:
         product = self.get_product()
         file = product.export_to_aas_json()
         return FileResponse(
