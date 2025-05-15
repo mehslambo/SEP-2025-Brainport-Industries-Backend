@@ -156,19 +156,3 @@ class ProductViewSet(viewsets.ModelViewSet):
         emission_trace = product.get_emission_trace()
         serializer = self.get_serializer(emission_trace)
         return Response(serializer.data)
-
-    @extend_schema(
-        tags=["Products"],
-        summary="Export product to AASX format",
-        description=(
-            "Export the product data to AASX format. "
-            "This includes its PCF and Digital Nameplate."
-            "The AASX file will be returned as a downloadable attachment."
-        )
-    )
-    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, ProductPermission])
-    def export_to_aasx(self, request, *args, **kwargs):
-        product = self.get_object()
-        aasx_file = product.export_to_aasx()
-        response = FileResponse(aasx_file, as_attachment=True, filename=f"{product.name}.aasx")
-        return response

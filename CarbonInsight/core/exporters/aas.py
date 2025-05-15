@@ -1,10 +1,12 @@
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from io import BytesIO
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Tuple, Iterable
 
 from basyx.aas import model
 from basyx.aas.adapter.aasx import AASXWriter, DictSupplementaryFileContainer
+from basyx.aas.adapter.xml import write_aas_xml_file
+from basyx.aas.adapter.json import write_aas_json_file
 from basyx.aas.model import DictObjectStore, SubmodelElementCollection, SubmodelElementList, Property, \
     File
 from django.urls import reverse
@@ -12,7 +14,7 @@ from django.urls import reverse
 if TYPE_CHECKING:
     from core.models import Product
 
-def product_to_aasx(product: 'Product') -> BytesIO:
+def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectStore, DictSupplementaryFileContainer]:
     aas_identifier = "https://carboninsight.win.tue.nl/AAS"
     pcf_submodel_identifier = "https://admin-shell.io/idta/SubmodelTemplate/CarbonFootprint/1/0"
 
@@ -236,7 +238,7 @@ def product_to_aasx(product: 'Product') -> BytesIO:
         value_type=model.datatypes.DateTime
     )
     pcf_step_collection.value.add(publication_date)
-    publication_date.value = datetime.now(timezone.utc)
+    publication_date.value = datetime.now()
 
     expiration_date = Property(
         id_short="ExpirationDate",
@@ -249,19 +251,46 @@ def product_to_aasx(product: 'Product') -> BytesIO:
         value_type=model.datatypes.DateTime
     )
     pcf_step_collection.value.add(expiration_date)
-    expiration_date.value = datetime.now(timezone.utc) + timedelta(days=365)
+    expiration_date.value = datetime.now() + timedelta(days=365)
 
+    aas_ids = [aas_identifier]
     object_store = DictObjectStore([aas, pcf_submodel])
     file_store = DictSupplementaryFileContainer()  # empty, since no File objects
 
-    aasx_bytes_io = BytesIO()
-    with AASXWriter(aasx_bytes_io) as writer:
+    return aas_ids, object_store, file_store
+
+
+def product_to_aas_aasx(product: 'Product') -> BytesIO:
+    aas_ids, object_store, file_store = product_to_aas(product)
+
+    bytes_io = BytesIO()
+    with AASXWriter(bytes_io) as writer:
         writer.write_aas(
-            aas_ids=[aas_identifier],
+            aas_ids=aas_ids,
             object_store=object_store,
             file_store=file_store
         )
 
     # rewind the buffer so the caller can read from the start
-    aasx_bytes_io.seek(0)
-    return aasx_bytes_io
+    bytes_io.seek(0)
+    return bytes_io
+
+def product_to_aas_xml(product: 'Product') -> BytesIO:
+    aas_ids, object_store, file_store = product_to_aas(product)
+
+    bytes_io = BytesIO()
+    write_aas_xml_file(bytes_io, object_store)
+
+    # rewind the buffer so the caller can read from the start
+    bytes_io.seek(0)
+    return bytes_io
+
+def product_to_aas_json(product: 'Product') -> BytesIO:
+    aas_ids, object_store, file_store = product_to_aas(product)
+
+    bytes_io = BytesIO()
+    write_aas_json_file(bytes_io, object_store)
+
+    # rewind the buffer so the caller can read from the start
+    bytes_io.seek(0)
+    return bytes_io

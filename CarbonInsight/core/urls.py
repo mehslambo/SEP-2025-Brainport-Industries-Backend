@@ -23,6 +23,7 @@ from core.views import *
 from core.views.product_bom_line_item_view_set import ProductBoMLineItemViewSet
 from core.views.company_view_set import MyCompaniesViewSet
 from core.views.company_view_set import CompanyUserViewSet
+from core.views.product_export_view_set import ProductExportViewSet
 from core.views.product_view_set import ProductViewSet
 
 router = DefaultRouter()
@@ -44,6 +45,7 @@ company_router.register(
 
 product_router = NestedDefaultRouter(company_router, r"products", lookup="product")
 product_router.register(r"bom", ProductBoMLineItemViewSet, basename="product-bom")
+product_router.register(r"export", ProductExportViewSet, basename="product-export")
 
 urlpatterns = [
     path("api/", include(router.urls)),
