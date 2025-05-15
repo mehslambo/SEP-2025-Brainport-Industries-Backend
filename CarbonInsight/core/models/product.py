@@ -8,6 +8,7 @@ from django.contrib.contenttypes.fields import GenericRelation
 from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention, EmissionTraceChild
 from .lifecycle_stage import LifecycleStage
 from .product_sharing_request import ProductSharingRequest, ProductSharingRequestStatus
+from ..exporters.aasx import product_to_aasx
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,8 @@ class Product(models.Model):
         verbose_name = "Product"
         verbose_name_plural = "Products"
         ordering = ["name"]
+
+    export_to_aasx = product_to_aasx
 
     def __str__(self):
         return self.name
