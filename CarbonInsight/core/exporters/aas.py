@@ -8,7 +8,7 @@ from basyx.aas.adapter.aasx import AASXWriter, DictSupplementaryFileContainer
 from basyx.aas.adapter.xml import write_aas_xml_file
 from basyx.aas.adapter.json import write_aas_json_file
 from basyx.aas.model import DictObjectStore, SubmodelElementCollection, SubmodelElementList, Property, \
-    File
+    File, MultiLanguageProperty, MultiLanguageTextType, ConceptDescription
 from django.urls import reverse
 
 if TYPE_CHECKING:
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectStore, DictSupplementaryFileContainer]:
     aas_identifier = "https://carboninsight.win.tue.nl/AAS"
     pcf_submodel_identifier = "https://admin-shell.io/idta/SubmodelTemplate/CarbonFootprint/1/0"
+    dn_submodel_identifier = "https://admin-shell.io/zvei/nameplate/2/0/Nameplate"
 
     asset_info = model.AssetInformation(
         asset_kind=model.AssetKind.INSTANCE,
@@ -24,6 +25,271 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
     )
 
     aas = model.AssetAdministrationShell(asset_information=asset_info, id_=model.Identifier(aas_identifier))
+
+    """
+    DIGITAL NAMEPLATE SUBMODEL
+    """
+
+    dn_submodel = model.Submodel(
+        id_short="DigitalNameplate",
+        id_=model.Identifier(dn_submodel_identifier),
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="https://admin-shell.io/zvei/nameplate/2/0/Nameplate"
+            ),)
+        ),
+    )
+    dn_submodel_reference = model.ModelReference.from_referable(dn_submodel)
+    aas.submodel.add(dn_submodel_reference)
+
+    uri_of_the_product = Property(
+        id_short="URIOfTheProduct",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAY811#001"
+            ),)
+        ),
+        value_type=model.datatypes.String,
+        value=reverse("product-detail", args=[product.supplier.id, product.id])
+    )
+    dn_submodel.submodel_element.add(uri_of_the_product)
+
+    manufacturer_name = MultiLanguageProperty(
+        id_short="ManufacturerName",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO677#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": product.manufacturer}),
+    )
+    dn_submodel.submodel_element.add(manufacturer_name)
+
+    manufacturer_product_designation = MultiLanguageProperty(
+        id_short="ManufacturerProductDesignation",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAW338#001"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),  # TODO: Implement properly
+    )
+    dn_submodel.submodel_element.add(manufacturer_product_designation)
+
+    contact_information = SubmodelElementCollection(
+        id_short="ContactInformation",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/ContactInformation"
+            ),)
+        ),
+    )
+    dn_submodel.submodel_element.add(contact_information)
+
+    national_code = MultiLanguageProperty(
+        id_short="NationalCode",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO678#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "NL"}),  # TODO: Implement properly
+    )
+    contact_information.value.add(national_code)
+
+    city_town = MultiLanguageProperty(
+        id_short="CityTown",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO132#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "Eindhoven"}),  # TODO: Implement properly
+    )
+    contact_information.value.add(city_town)
+
+    street = MultiLanguageProperty(
+        id_short="Street",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO128#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "De Zaale"}),  # TODO: Implement properly
+    )
+    contact_information.value.add(street)
+
+    zipcode = MultiLanguageProperty(
+        id_short="Zipcode",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO129#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "5612 AZ"}),  # TODO: Implement properly
+    )
+    contact_information.value.add(zipcode)
+
+    manufacturer_product_root = MultiLanguageProperty(
+        id_short="ManufacturerProductRoot",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAU732#001"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": product.name}),
+    )
+    dn_submodel.submodel_element.add(manufacturer_product_root)
+
+    manufacturer_product_family = MultiLanguageProperty(
+        id_short="ManufacturerProductFamily",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAU731#001"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+    )
+    dn_submodel.submodel_element.add(manufacturer_product_family)
+
+    manufacturer_product_type = MultiLanguageProperty(
+        id_short="ManufacturerProductType",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO057#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+    )
+    dn_submodel.submodel_element.add(manufacturer_product_type)
+
+    order_code_of_manufacturer = MultiLanguageProperty(
+        id_short="OrderCodeOfManufacturer",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO227#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+    )
+    dn_submodel.submodel_element.add(order_code_of_manufacturer)
+
+    product_article_number_of_manufacturer = MultiLanguageProperty(
+        id_short="ProductArticleNumberOfManufacturer",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO676#003"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": product.sku}),
+    )
+    dn_submodel.submodel_element.add(product_article_number_of_manufacturer)
+
+    serial_number = Property(
+        id_short="SerialNumber",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAM556#002"
+            ),)
+        ),
+        value_type=model.datatypes.String,
+        value="PLACEHOLDER",  # TODO: Implement properly
+    )
+    dn_submodel.submodel_element.add(serial_number)
+
+    year_of_construction = Property(
+        id_short="YearOfConstruction",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAP906#001"
+            ),)
+        ),
+        value_type=model.datatypes.String,
+        value="2099",
+    )
+    dn_submodel.submodel_element.add(year_of_construction)
+
+    date_of_manufacture = Property(
+        id_short="DateOfManufacture",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAR972#002"
+            ),)
+        ),
+        value_type=model.datatypes.Date,
+        value=datetime.now()
+    )
+    dn_submodel.submodel_element.add(date_of_manufacture)
+
+    hardware_version = MultiLanguageProperty(
+        id_short="HardwareVersion",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAN270#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+    )
+    dn_submodel.submodel_element.add(hardware_version)
+
+    firmware_version = MultiLanguageProperty(
+        id_short="FirmwareVersion",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAM985#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+    )
+    dn_submodel.submodel_element.add(firmware_version)
+
+    software_version = MultiLanguageProperty(
+        id_short="SoftwareVersion",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAM737#002"
+            ),)
+        ),
+        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+    )
+    dn_submodel.submodel_element.add(software_version)
+
+    country_of_origin = Property(
+        id_short="CountryOfOrigin",
+        semantic_id=model.ExternalReference(
+            (model.Key(
+                type_=model.KeyTypes.GLOBAL_REFERENCE,
+                value="0173-1#02-AAO259#004"
+            ),)
+        ),
+        value_type=model.datatypes.String,
+        value="PLACEHOLDER",
+    )
+    dn_submodel.submodel_element.add(country_of_origin)
+
+    # TODO: CompanyLogo
+    # TODO: Markings
+    # TODO: AssetSpecificProperties
 
     """
     PCF SUBMODEL
@@ -40,7 +306,6 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         ),
     )
     pcf_submodel_reference = model.ModelReference.from_referable(pcf_submodel)
-
     aas.submodel.add(pcf_submodel_reference)
 
     pcf_list = SubmodelElementList(
@@ -201,6 +466,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value_type=model.datatypes.String
             )
             life_cycle_phases.value.add(life_cycle_phase)
+            #life_cycle_phase.id_short = f"LifecyclePhase_{str(emission_trace_lc_phase.value).replace('-','')}_{hash(emission_trace)}"
             life_cycle_phase.value = emission_trace_lc_phase.get_aas_value()
             life_cycle_phase.value_id = model.ExternalReference(
                 (model.Key(
@@ -284,7 +550,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
     """
 
     aas_ids = [aas_identifier]
-    object_store = DictObjectStore([aas, pcf_submodel])
+    object_store = DictObjectStore([aas, pcf_submodel, dn_submodel])
     file_store = DictSupplementaryFileContainer()  # empty, since no File objects
 
     return aas_ids, object_store, file_store
