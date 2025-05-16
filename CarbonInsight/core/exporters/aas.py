@@ -484,6 +484,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 ),)
             )
 
+        """
         explanatory_statement = File(
             id_short="ExplanatoryStatement",
             semantic_id=model.ExternalReference(
@@ -496,6 +497,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         )
         pcf_step_collection.value.add(explanatory_statement)
         #explanatory_statement.value = f"{BASE_URL}/ExplanatoryStatement.pdf"
+        """
 
         goods_handover_address = SubmodelElementCollection(
             id_short="GoodsHandoverAddress",
@@ -541,6 +543,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         pcf_step_collection.value.add(publication_date)
         publication_date.value = datetime.now()
 
+        """
         expiration_date = Property(
             id_short="ExpirationDate",
             semantic_id=model.ExternalReference(
@@ -553,6 +556,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         )
         pcf_step_collection.value.add(expiration_date)
         expiration_date.value = datetime.now() + timedelta(days=365)
+        """
 
     """
     PACKAGING

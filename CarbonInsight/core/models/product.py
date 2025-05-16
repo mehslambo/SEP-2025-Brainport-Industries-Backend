@@ -24,7 +24,7 @@ class Product(models.Model):
         on_delete=models.CASCADE,
         related_name="products",
     )
-    description = models.TextField(null=True, blank=True)
+    description = models.TextField()
     manufacturer_name = models.CharField(max_length=255)
     manufacturer_country = CountryField()
     manufacturer_city = models.CharField(max_length=255)
