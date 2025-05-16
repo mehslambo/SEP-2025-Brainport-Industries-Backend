@@ -11,17 +11,19 @@ from basyx.aas.model import DictObjectStore, SubmodelElementCollection, Submodel
     File, MultiLanguageProperty, MultiLanguageTextType, ConceptDescription
 from django.urls import reverse
 
+from CarbonInsight.settings import BASE_URL
+
 if TYPE_CHECKING:
     from core.models import Product
 
 def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectStore, DictSupplementaryFileContainer]:
-    aas_identifier = "https://carboninsight.win.tue.nl/AAS"
+    aas_identifier = f"{BASE_URL}/AAS"
     pcf_submodel_identifier = "https://admin-shell.io/idta/SubmodelTemplate/CarbonFootprint/1/0"
     dn_submodel_identifier = "https://admin-shell.io/zvei/nameplate/2/0/Nameplate"
 
     asset_info = model.AssetInformation(
         asset_kind=model.AssetKind.INSTANCE,
-        global_asset_id=reverse("product-detail", args=[product.supplier.id, product.id]),
+        global_asset_id=BASE_URL + reverse("product-detail", args=[product.supplier.id, product.id]),
     )
 
     aas = model.AssetAdministrationShell(asset_information=asset_info, id_=model.Identifier(aas_identifier))
@@ -52,7 +54,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
             ),)
         ),
         value_type=model.datatypes.String,
-        value=reverse("product-detail", args=[product.supplier.id, product.id])
+        value=BASE_URL + reverse("product-detail", args=[product.supplier.id, product.id])
     )
     dn_submodel.submodel_element.add(uri_of_the_product)
 
@@ -64,7 +66,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAO677#002"
             ),)
         ),
-        value=MultiLanguageTextType({"en": product.manufacturer}),
+        value=MultiLanguageTextType({"en": product.manufacturer_name}),
     )
     dn_submodel.submodel_element.add(manufacturer_name)
 
@@ -76,7 +78,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAW338#001"
             ),)
         ),
-        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),  # TODO: Implement properly
+        value=MultiLanguageTextType({"en": product.description}),
     )
     dn_submodel.submodel_element.add(manufacturer_product_designation)
 
@@ -99,7 +101,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAO678#002"
             ),)
         ),
-        value=MultiLanguageTextType({"en": "NL"}),  # TODO: Implement properly
+        value=MultiLanguageTextType({product.manufacturer_country.code.lower(): product.manufacturer_country.code}),
     )
     contact_information.value.add(national_code)
 
@@ -111,7 +113,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAO132#002"
             ),)
         ),
-        value=MultiLanguageTextType({"en": "Eindhoven"}),  # TODO: Implement properly
+        value=MultiLanguageTextType({product.manufacturer_country.code.lower(): product.manufacturer_city}),
     )
     contact_information.value.add(city_town)
 
@@ -123,7 +125,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAO128#002"
             ),)
         ),
-        value=MultiLanguageTextType({"en": "De Zaale"}),  # TODO: Implement properly
+        value=MultiLanguageTextType({product.manufacturer_country.code.lower(): product.manufacturer_street}),
     )
     contact_information.value.add(street)
 
@@ -135,7 +137,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAO129#002"
             ),)
         ),
-        value=MultiLanguageTextType({"en": "5612 AZ"}),  # TODO: Implement properly
+        value=MultiLanguageTextType({product.manufacturer_country.code.lower(): product.manufacturer_zip_code}),
     )
     contact_information.value.add(zipcode)
 
@@ -151,6 +153,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
     )
     dn_submodel.submodel_element.add(manufacturer_product_root)
 
+
     manufacturer_product_family = MultiLanguageProperty(
         id_short="ManufacturerProductFamily",
         semantic_id=model.ExternalReference(
@@ -159,10 +162,11 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#02-AAU731#001"
             ),)
         ),
-        value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
+        value=MultiLanguageTextType({"en": product.family}),
     )
     dn_submodel.submodel_element.add(manufacturer_product_family)
 
+    """
     manufacturer_product_type = MultiLanguageProperty(
         id_short="ManufacturerProductType",
         semantic_id=model.ExternalReference(
@@ -186,6 +190,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
     )
     dn_submodel.submodel_element.add(order_code_of_manufacturer)
+    """
 
     product_article_number_of_manufacturer = MultiLanguageProperty(
         id_short="ProductArticleNumberOfManufacturer",
@@ -199,6 +204,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
     )
     dn_submodel.submodel_element.add(product_article_number_of_manufacturer)
 
+    """
     serial_number = Property(
         id_short="SerialNumber",
         semantic_id=model.ExternalReference(
@@ -211,6 +217,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         value="PLACEHOLDER",  # TODO: Implement properly
     )
     dn_submodel.submodel_element.add(serial_number)
+    """
 
     year_of_construction = Property(
         id_short="YearOfConstruction",
@@ -225,6 +232,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
     )
     dn_submodel.submodel_element.add(year_of_construction)
 
+    """
     date_of_manufacture = Property(
         id_short="DateOfManufacture",
         semantic_id=model.ExternalReference(
@@ -273,7 +281,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         value=MultiLanguageTextType({"en": "PLACEHOLDER"}),
     )
     dn_submodel.submodel_element.add(software_version)
-
+    
     country_of_origin = Property(
         id_short="CountryOfOrigin",
         semantic_id=model.ExternalReference(
@@ -286,6 +294,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         value="PLACEHOLDER",
     )
     dn_submodel.submodel_element.add(country_of_origin)
+    """
 
     # TODO: CompanyLogo
     # TODO: Markings
@@ -486,7 +495,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
             content_type="application/pdf"
         )
         pcf_step_collection.value.add(explanatory_statement)
-        #explanatory_statement.value = "https://carboninsight.win.tue.nl/ExplanatoryStatement.pdf"
+        #explanatory_statement.value = f"{BASE_URL}/ExplanatoryStatement.pdf"
 
         goods_handover_address = SubmodelElementCollection(
             id_short="GoodsHandoverAddress",

@@ -1,14 +1,19 @@
 import logging
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.contenttypes.fields import GenericRelation
+from django_countries.fields import CountryField
 
 from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention, EmissionTraceChild
 from .lifecycle_stage import LifecycleStage
 from .product_sharing_request import ProductSharingRequest, ProductSharingRequestStatus
 from ..exporters.aas import product_to_aas_aasx, product_to_aas_json, product_to_aas_xml
+
+if TYPE_CHECKING:
+    from .company import Company
+    from .user import User
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +25,15 @@ class Product(models.Model):
         related_name="products",
     )
     description = models.TextField(null=True, blank=True)
-    manufacturer = models.CharField(max_length=255)
+    manufacturer_name = models.CharField(max_length=255)
+    manufacturer_country = CountryField()
+    manufacturer_city = models.CharField(max_length=255)
+    manufacturer_street = models.CharField(max_length=255)
+    manufacturer_zip_code = models.CharField(max_length=255)
+    year_of_construction = models.IntegerField(
+        validators=[MinValueValidator(1900)],
+    )
+    family = models.CharField(max_length=255)
     sku = models.CharField(max_length=255)
     # is_public describes whether the product is listed on the public catalogue
     is_public = models.BooleanField(default=True)

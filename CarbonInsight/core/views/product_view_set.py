@@ -24,8 +24,8 @@ class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated, ProductPermission]
     filter_backends = [DjangoFilterBackend, SearchFilter]
-    filterset_fields = ['name', 'description', 'manufacturer', 'sku', 'is_public']
-    search_fields = ['name', 'description', 'manufacturer', 'sku']
+    filterset_fields = ['name', 'description', 'manufacturer_name', 'sku', 'is_public']
+    search_fields = ['name', 'description', 'manufacturer_name', 'sku']
 
     def get_serializer_class(self):
         if self.action in ["request_access"]:

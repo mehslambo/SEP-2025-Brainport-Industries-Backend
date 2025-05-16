@@ -94,7 +94,7 @@ class ProductAPITest(APITestCase):
         response = self.client.post(url,
                                     data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                           })
@@ -107,7 +107,7 @@ class ProductAPITest(APITestCase):
         response = self.client.post(url,
                                     data={"name": "Orange paint",
                                           "description": "Orange paint",
-                                          "manufacturer": "Blue company",
+                                          "manufacturer_name": "Blue company",
                                           "sku":"12345678988",
                                           "is_public": True
                                           })
@@ -119,7 +119,7 @@ class ProductAPITest(APITestCase):
         url = reverse("product-list", kwargs={"company_pk": self.red_company.id})
         response = self.client.post(url,
                                     data={"description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku": "12345678988",
                                           "is_public": True
                                           })
@@ -144,7 +144,7 @@ class ProductAPITest(APITestCase):
         response = self.client.post(url,
                                     data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "is_public": True
                                           })
 
@@ -197,7 +197,7 @@ class ProductAPITest(APITestCase):
         response = self.client.put(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -211,7 +211,7 @@ class ProductAPITest(APITestCase):
         response = self.client.put(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -224,7 +224,7 @@ class ProductAPITest(APITestCase):
         url = reverse("product-detail", args=[self.red_company.id, 1])
         response = self.client.put(url,
                                    data={"description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -251,7 +251,7 @@ class ProductAPITest(APITestCase):
         response = self.client.put(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "is_public": True
                                          }
                                    )
@@ -264,7 +264,7 @@ class ProductAPITest(APITestCase):
         response = self.client.put(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -277,7 +277,7 @@ class ProductAPITest(APITestCase):
         response = self.client.put(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -291,7 +291,7 @@ class ProductAPITest(APITestCase):
         response = self.client.patch(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -305,7 +305,7 @@ class ProductAPITest(APITestCase):
         response = self.client.patch(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -319,7 +319,7 @@ class ProductAPITest(APITestCase):
         response = self.client.patch(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
@@ -332,7 +332,7 @@ class ProductAPITest(APITestCase):
         response = self.client.patch(url,
                                    data={"name": "Magenta paint",
                                           "description": "Magenta paint",
-                                          "manufacturer": "Red company",
+                                          "manufacturer_name": "Red company",
                                           "sku":"12345678988",
                                           "is_public": True
                                          }
