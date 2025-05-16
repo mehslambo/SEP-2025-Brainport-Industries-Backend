@@ -3,18 +3,21 @@ from django.db import models
 from django.db.models import Q
 
 from .emission import Emission
-from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention, EmissionTraceSource
 from .lifecycle_stage import LifecycleStage
+from .reference_impact_unit import ReferenceImpactUnit
 
 
 class ProductionEnergyEmission(Emission):
     energy_consumption = models.FloatField(
         validators=[MinValueValidator(0.0)],
+        help_text="Energy consumption in kWh",
     )
     reference = models.ForeignKey(
         "ProductionEnergyEmissionReference",
         on_delete=models.CASCADE,
         related_name="production_emissions",
+        help_text="Reference values for the production energy emission",
     )
 
     def _get_emission_trace(self) -> EmissionTrace:
@@ -60,6 +63,8 @@ class ProductionEnergyEmissionReference(models.Model):
         root = EmissionTrace(
             label=f"Reference values for {self.name}",
             methodology=f"Database lookup",
+            reference_impact_unit=ReferenceImpactUnit.KILOWATT_HOUR,
+            source=EmissionTraceSource.PRODUCTION_ENERGY,
         )
         # Go through all factors and add them to the root
         for factor in self.reference_factors.all():

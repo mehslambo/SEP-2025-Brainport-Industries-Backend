@@ -8,7 +8,7 @@ from basyx.aas.adapter.aasx import AASXWriter, DictSupplementaryFileContainer
 from basyx.aas.adapter.xml import write_aas_xml_file
 from basyx.aas.adapter.json import write_aas_json_file
 from basyx.aas.model import DictObjectStore, SubmodelElementCollection, SubmodelElementList, Property, \
-    File, MultiLanguageProperty, MultiLanguageTextType, ConceptDescription
+    File, MultiLanguageProperty, MultiLanguageTextType, ConceptDescription, MultiLanguageNameType
 from django.urls import reverse
 
 from CarbonInsight.settings import BASE_URL
@@ -348,9 +348,34 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                     type_=model.KeyTypes.GLOBAL_REFERENCE,
                     value="https://admin-shell.io/idta/CarbonFootprint/ProductCarbonFootprint/1/0"
                 ),)
+            ),
+            display_name=MultiLanguageNameType(
+                {"en": f"{emission_trace.label} - {emission_trace.methodology}"}
             )
         )
         pcf_list.value.add(pcf_step_collection)
+
+        pcf_label = Property(
+            id_short="PcfLabel",
+            value_type=model.datatypes.String,
+            value = emission_trace.label,
+        )
+        pcf_step_collection.value.add(pcf_label)
+
+        if emission_trace.methodology:
+            pcf_methodology = Property(
+                id_short="PcfMethodology",
+                value_type=model.datatypes.String,
+                value = emission_trace.methodology,
+            )
+            pcf_step_collection.value.add(pcf_methodology)
+
+        pcf_source = Property(
+            id_short="PcfSource",
+            value_type=model.datatypes.String,
+            value = emission_trace.source.name,
+        )
+        pcf_step_collection.value.add(pcf_source)
 
         pcf_calculation_methods = SubmodelElementList(
             id_short="PcfCalculationMethods",
@@ -373,6 +398,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
 
         pcf_step_collection.value.add(pcf_calculation_methods)
 
+        """
         pcf_calculation_method = Property(
             id_short=None,
             semantic_id=model.ExternalReference(
@@ -391,8 +417,8 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
                 value="0173-1#07-ACC019#001"
             ),)
         )
-
         pcf_calculation_methods.value.add(pcf_calculation_method)
+        """
 
         pcf_co_2_eq = Property(
             id_short="PcfCO2eq",
@@ -421,12 +447,11 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         pcf_step_collection.value.add(reference_impact_unit_for_calculation)
 
         # Allowed values: g/kg/t/ml/l/cbm/qm/piece/kWh
-        # TODO: Implement properly by checking the units of the emission trace
-        reference_impact_unit_for_calculation.value = "piece"
+        reference_impact_unit_for_calculation.value = emission_trace.reference_impact_unit.get_aas_value()
         reference_impact_unit_for_calculation.value_id = model.ExternalReference(
             (model.Key(
                 type_=model.KeyTypes.GLOBAL_REFERENCE,
-                value="0173-1#07-ABZ603#003",
+                value=emission_trace.reference_impact_unit.get_aas_value_id(),
             ),)
         )
 
@@ -499,6 +524,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
         #explanatory_statement.value = f"{BASE_URL}/ExplanatoryStatement.pdf"
         """
 
+        """
         goods_handover_address = SubmodelElementCollection(
             id_short="GoodsHandoverAddress",
             semantic_id=model.ExternalReference(
@@ -529,6 +555,7 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
             ]
         )
         pcf_step_collection.value.add(goods_handover_address)
+        """
 
         publication_date = Property(
             id_short="PublicationDate",
