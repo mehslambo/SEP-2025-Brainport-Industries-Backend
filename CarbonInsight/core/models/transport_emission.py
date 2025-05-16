@@ -82,6 +82,7 @@ class TransportEmissionReference(models.Model):
             message="Estimated values"
         ))
         return root
+    get_emission_trace.short_description = "Emissions trace"
 
     def __str__(self):
         return self.name

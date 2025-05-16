@@ -105,7 +105,7 @@ class Product(models.Model):
                 root.emissions_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
 
         return root
-    get_emission_trace.short_description = "Emissions"
+    get_emission_trace.short_description = "Emissions trace"
 
 
     class Meta:
