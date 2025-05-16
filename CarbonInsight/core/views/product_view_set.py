@@ -185,7 +185,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         return FileResponse(
             file,
             as_attachment=True,
-            filename=f"{product.name}.aasx"
+            filename=f"{product.name}_aas.aasx"
         )
 
     @extend_schema(
@@ -209,7 +209,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         return FileResponse(
             file,
             as_attachment=True,
-            filename=f"{product.name}.xml"
+            filename=f"{product.name}_aas.xml"
         )
 
     @extend_schema(
@@ -233,7 +233,30 @@ class ProductViewSet(viewsets.ModelViewSet):
         return FileResponse(
             file,
             as_attachment=True,
-            filename=f"{product.name}.json"
+            filename=f"{product.name}_aas.json"
+        )
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Export product DPP to SCSN XML format",
+        description=(
+                "Export the product's DPP data to SCSN XML format. "
+                "The XML file will be returned as a downloadable attachment."
+        ),
+        responses={
+            (200, 'application/xml'): OpenApiTypes.STR,
+        }
+    )
+    @action(detail=True, methods=["get"],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="export/scsn_xml")
+    def scsn_xml(self, request, *args, **kwargs):
+        product = self.get_object()
+        file = product.export_to_scsn_xml()
+        return FileResponse(
+            file,
+            as_attachment=True,
+            filename=f"{product.name}_scsn.xml"
         )
 
     @extend_schema(
