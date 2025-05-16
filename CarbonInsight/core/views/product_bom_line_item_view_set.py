@@ -4,13 +4,13 @@ from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
 from core.models import Product, ProductBoMLineItem, Company
-from core.permissions import ProductBoMLineItemPermission
+from core.permissions import ProductSubAPIPermission
 from core.serializers.product_bom_line_item_serializer import ProductBoMLineItemSerializer
 
 
 class ProductBoMLineItemViewSet(viewsets.ModelViewSet):
     serializer_class = ProductBoMLineItemSerializer
-    permission_classes = [IsAuthenticated, ProductBoMLineItemPermission]
+    permission_classes = [IsAuthenticated, ProductSubAPIPermission]
 
     def get_parent_company(self):
         # drf-nested-routers stores the company pk in kwargs
