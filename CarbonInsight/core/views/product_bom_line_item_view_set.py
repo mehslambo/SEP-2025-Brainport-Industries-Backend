@@ -6,6 +6,9 @@ from rest_framework.permissions import IsAuthenticated
 from core.models import Product, ProductBoMLineItem, Company
 from core.permissions import ProductSubAPIPermission
 from core.serializers.product_bom_line_item_serializer import ProductBoMLineItemSerializer
+from core.views.mixins.company_mixin import CompanyMixin
+from core.views.mixins.product_mixin import ProductMixin
+
 
 @extend_schema(
     parameters=[
@@ -61,18 +64,14 @@ from core.serializers.product_bom_line_item_serializer import ProductBoMLineItem
         description="Delete a specific BoM line item for a product. "
     ),
 )
-class ProductBoMLineItemViewSet(viewsets.ModelViewSet):
+class ProductBoMLineItemViewSet(
+    CompanyMixin,
+    ProductMixin,
+    viewsets.ModelViewSet
+):
     queryset = ProductBoMLineItem.objects.none()  # Set to none to force overriding get_queryset
     serializer_class = ProductBoMLineItemSerializer
     permission_classes = [IsAuthenticated, ProductSubAPIPermission]
-
-    def get_parent_company(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
-
-    def get_parent_product(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Product, pk=self.kwargs['product_pk'], supplier=self.get_parent_company())
 
     def get_queryset(self):
         product = self.get_parent_product()

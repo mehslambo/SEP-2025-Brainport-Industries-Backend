@@ -10,6 +10,8 @@ from core.models import Company, ProductSharingRequest, ProductSharingRequestSta
 from core.permissions import IsCompanyMember
 from core.serializers.product_sharing_request_serializer import ProductSharingRequestSerializer
 from core.serializers.bulk_action_serializer import BulkActionSerializer
+from core.views.mixins.company_mixin import CompanyMixin
+
 
 @extend_schema(
     parameters=[
@@ -28,7 +30,11 @@ from core.serializers.bulk_action_serializer import BulkActionSerializer
         description="Retrieve the details of all product sharing requests for the company with `company_pk`."
     )
 )
-class ProductSharingRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+class ProductSharingRequestViewSet(
+    CompanyMixin,
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet
+):
     queryset = ProductSharingRequest.objects.none()  # Set to none to force overriding get_queryset
     serializer_class = ProductSharingRequestSerializer
     permission_classes = [IsAuthenticated]
@@ -39,9 +45,6 @@ class ProductSharingRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSe
         if self.action in ["bulk_approve", "bulk_deny"]:
             return BulkActionSerializer
         return super().get_serializer_class()
-
-    def get_parent_company(self):
-        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
 
     def get_queryset(self):
         company = self.get_parent_company()

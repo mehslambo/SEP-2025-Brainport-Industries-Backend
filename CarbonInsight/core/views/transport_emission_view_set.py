@@ -6,6 +6,9 @@ from core.models import Company, Product
 from core.models.transport_emission import TransportEmission
 from core.permissions import ProductSubAPIPermission
 from core.serializers.emission_serializers import TransportEmissionSerializer
+from core.views.mixins.company_mixin import CompanyMixin
+from core.views.mixins.product_mixin import ProductMixin
+
 
 @extend_schema(
     parameters=[
@@ -55,18 +58,14 @@ from core.serializers.emission_serializers import TransportEmissionSerializer
         description="Delete a specific transport emission by its ID."
     ),
 )
-class TransportEmissionViewSet(viewsets.ModelViewSet):
+class TransportEmissionViewSet(
+    CompanyMixin,
+    ProductMixin,
+    viewsets.ModelViewSet
+):
     queryset = TransportEmission.objects.all()
     serializer_class = TransportEmissionSerializer
     permission_classes = [permissions.IsAuthenticated, ProductSubAPIPermission]
-
-    def get_parent_company(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
-
-    def get_parent_product(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Product, pk=self.kwargs['product_pk'], supplier=self.get_parent_company())
 
     def get_queryset(self):
         product = self.get_parent_product()

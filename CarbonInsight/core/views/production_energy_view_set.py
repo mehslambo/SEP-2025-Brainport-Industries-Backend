@@ -7,6 +7,9 @@ from core.models.production_energy_emission import ProductionEnergyEmission
 from core.permissions import ProductSubAPIPermission
 from core.serializers import CompanySerializer
 from core.serializers.emission_serializers import ProductionEnergyEmissionSerializer
+from core.views.mixins.company_mixin import CompanyMixin
+from core.views.mixins.product_mixin import ProductMixin
+
 
 @extend_schema(
     parameters=[
@@ -56,18 +59,14 @@ from core.serializers.emission_serializers import ProductionEnergyEmissionSerial
         description="Delete a specific production energy emission by its ID."
     ),
 )
-class ProductionEnergyEmissionViewSet(viewsets.ModelViewSet):
+class ProductionEnergyEmissionViewSet(
+    CompanyMixin,
+    ProductMixin,
+    viewsets.ModelViewSet
+):
     queryset = ProductionEnergyEmission.objects.all()
     serializer_class = ProductionEnergyEmissionSerializer
     permission_classes = [permissions.IsAuthenticated, ProductSubAPIPermission]
-
-    def get_parent_company(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
-
-    def get_parent_product(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Product, pk=self.kwargs['product_pk'], supplier=self.get_parent_company())
 
     def get_queryset(self):
         product = self.get_parent_product()

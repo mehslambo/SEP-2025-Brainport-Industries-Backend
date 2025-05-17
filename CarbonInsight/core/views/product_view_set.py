@@ -15,6 +15,8 @@ from core.serializers.emission_trace_serializer import EmissionTraceSerializer
 from core.serializers.product_serializer import ProductSerializer
 from core.serializers.product_sharing_request_serializer import ProductSharingRequestRequestAccessSerializer
 from core.services.ai_service import generate_ai_response
+from core.views.mixins.company_mixin import CompanyMixin
+
 
 @extend_schema(
     parameters=[
@@ -64,7 +66,10 @@ from core.services.ai_service import generate_ai_response
     ),
 
 )
-class ProductViewSet(viewsets.ModelViewSet):
+class ProductViewSet(
+    CompanyMixin,
+    viewsets.ModelViewSet
+):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated, ProductPermission]
@@ -80,10 +85,6 @@ class ProductViewSet(viewsets.ModelViewSet):
         if self.action in ["ai"]:
             return AIConversationLogSerializer
         return super().get_serializer_class()
-
-    def get_parent_company(self):
-        # drf-nested-routers stores the company pk in kwargs
-        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
 
     def get_queryset(self):
         company = self.get_parent_company()

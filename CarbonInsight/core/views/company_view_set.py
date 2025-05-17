@@ -11,6 +11,7 @@ from core.models import Company, CompanyMembership
 from core.permissions import IsCompanyMember, CanEditCompany
 from core.serializers import CompanySerializer
 from core.serializers.user_serializer import UserUsernameSerializer, UserSerializer
+from core.views.mixins.company_mixin import CompanyMixin
 
 User = get_user_model()
 
@@ -97,6 +98,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
     ),
 )
 class CompanyUserViewSet(
+    CompanyMixin,
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
@@ -113,21 +115,18 @@ class CompanyUserViewSet(
             return UserSerializer
         return super().get_serializer_class()
 
-    def get_company(self):
-        return get_object_or_404(Company, pk=self.kwargs['company_pk'])
-
     def get_queryset(self):
         if self.request.user.is_anonymous:
             # For unauthenticated users, return an empty queryset
             return User.objects.none()
-        return self.get_company().users.all()
+        return self.get_parent_company().users.all()
 
     def create(self, request, *args, **kwargs):
         try:
             user = User.objects.get(username=request.data.get('username'))
         except User.DoesNotExist:
             return Response({'detail': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
-        CompanyMembership.objects.get_or_create(user=user, company=self.get_company())
+        CompanyMembership.objects.get_or_create(user=user, company=self.get_parent_company())
         return Response({'status': 'User added'}, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, pk=None, company_pk=None):
@@ -136,7 +135,7 @@ class CompanyUserViewSet(
         except User.DoesNotExist:
             return Response({'detail': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
         try:
-            membership = CompanyMembership.objects.get(user=user, company=self.get_company())
+            membership = CompanyMembership.objects.get(user=user, company=self.get_parent_company())
             membership.delete()
         except CompanyMembership.DoesNotExist:
             return Response({'detail': 'Membership not found'}, status=status.HTTP_404_NOT_FOUND)
