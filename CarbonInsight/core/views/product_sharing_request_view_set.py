@@ -1,5 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
 from rest_framework import viewsets, mixins, status
 from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
@@ -11,8 +11,25 @@ from core.permissions import IsCompanyMember
 from core.serializers.product_sharing_request_serializer import ProductSharingRequestSerializer
 from core.serializers.bulk_action_serializer import BulkActionSerializer
 
-
+@extend_schema(
+    parameters=[
+        OpenApiParameter(
+            name="company_pk",
+            type=int,
+            location="path",
+            description="Primary key of the parent Company",
+        ),
+    ],
+)
+@extend_schema_view(
+    list=extend_schema(
+        tags=["Product sharing requests"],
+        summary="Retrieve all product sharing requests",
+        description="Retrieve the details of all product sharing requests for the company with `company_pk`."
+    )
+)
 class ProductSharingRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    queryset = ProductSharingRequest.objects.none()  # Set to none to force overriding get_queryset
     serializer_class = ProductSharingRequestSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend]
@@ -46,21 +63,9 @@ class ProductSharingRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSe
 
     @extend_schema(
         tags=["Product sharing requests"],
-        summary="Retrieve all product sharing requests",
-        description=(
-            "Retrieve the details of all product sharing requests for the company with `company_pk`."
-        ),
-    )
-    def list(self, *args, **kwargs):
-        return super().list(*args, **kwargs)
-
-    @extend_schema(
-        tags=["Product sharing requests"],
         summary="Approve product sharing requests",
-        description=(
-            "Approve the product sharing requests with the given IDs. "
-            "The requests will be marked as accepted."
-        ),
+        description="Approve the product sharing requests with the given IDs. "
+                    "The requests will be marked as accepted."
     )
     @action(detail=False, methods=["post"])
     def bulk_approve(self, request, company_pk=None):
@@ -71,10 +76,8 @@ class ProductSharingRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSe
     @extend_schema(
         tags=["Product sharing requests"],
         summary="Deny product sharing requests",
-        description=(
-            "Deny the product sharing requests with the given IDs. "
-            "The requests will be marked as rejected."
-        ),
+        description="Deny the product sharing requests with the given IDs. "
+                    "The requests will be marked as rejected."
     )
     @action(detail=False, methods=["post"])
     def bulk_deny(self, request, company_pk=None):

@@ -1,5 +1,5 @@
 from rest_framework import viewsets, permissions
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
 from rest_framework.generics import get_object_or_404
 
 from core.models import Company, Product
@@ -7,7 +7,54 @@ from core.models.user_energy_emission import UserEnergyEmission
 from core.permissions import ProductSubAPIPermission
 from core.serializers.emission_serializers import UserEnergyEmissionSerializer
 
-
+@extend_schema(
+    parameters=[
+        OpenApiParameter(
+            name="company_pk",
+            type=int,
+            location="path",
+            description="Primary key of the parent Company",
+        ),
+        OpenApiParameter(
+            name="product_pk",
+            type=int,
+            location="path",
+            description="Primary key of the parent Product",
+        ),
+    ],
+)
+@extend_schema_view(
+    list=extend_schema(
+        tags=["Emissions/User energy"],
+        summary="List all user energy emissions",
+        description="Retrieve a list of all user energy emissions associated with a specific product."
+    ),
+    retrieve=extend_schema(
+        tags=["Emissions/User energy"],
+        summary="Retrieve a user energy emission",
+        description="Retrieve the details of a specific user energy emission by its ID."
+    ),
+    create=extend_schema(
+        tags=["Emissions/User energy"],
+        summary="Create a user energy emission",
+        description="Create a new user energy emission associated with a specific product."
+    ),
+    update=extend_schema(
+        tags=["Emissions/User energy"],
+        summary="Update a user energy emission",
+        description="Update the details of a specific user energy emission by its ID."
+    ),
+    partial_update=extend_schema(
+        tags=["Emissions/User energy"],
+        summary="Partially update a user energy emission",
+        description="Partially update the details of a specific user energy emission by its ID."
+    ),
+    destroy=extend_schema(
+        tags=["Emissions/User energy"],
+        summary="Delete a user energy emission",
+        description="Delete a specific user energy emission by its ID."
+    ),
+)
 class UserEnergyEmissionViewSet(viewsets.ModelViewSet):
     queryset = UserEnergyEmission.objects.all()
     serializer_class = UserEnergyEmissionSerializer
@@ -29,27 +76,3 @@ class UserEnergyEmissionViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         product = self.get_parent_product()
         serializer.save(parent_product=product)
-
-    @extend_schema(tags=["Emissions/User energy"], summary="List all user energy emissions")
-    def list(self, request, *args, **kwargs):
-        return super().list(request, *args, **kwargs)
-
-    @extend_schema(tags=["Emissions/User energy"], summary="Retrieve a user energy emission")
-    def retrieve(self, request, *args, **kwargs):
-        return super().retrieve(request, *args, **kwargs)
-
-    @extend_schema(tags=["Emissions/User energy"], summary="Create a user energy emission")
-    def create(self, request, *args, **kwargs):
-        return super().create(request, *args, **kwargs)
-
-    @extend_schema(tags=["Emissions/User energy"], summary="Update a user energy emission")
-    def update(self, request, *args, **kwargs):
-        return super().update(request, *args, **kwargs)
-
-    @extend_schema(tags=["Emissions/User energy"], summary="Partially update a user energy emission")
-    def partial_update(self, request, *args, **kwargs):
-        return super().partial_update(request, *args, **kwargs)
-
-    @extend_schema(tags=["Emissions/User energy"], summary="Delete a user energy emission")
-    def destroy(self, request, *args, **kwargs):
-        return super().destroy(request, *args, **kwargs)
