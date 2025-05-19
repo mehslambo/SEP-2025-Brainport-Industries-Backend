@@ -1,6 +1,4 @@
-from selectors import SelectSelector
 from typing import Union
-
 from rest_framework.test import APITestCase
 from core.models import CompanyMembership, Product, ProductBoMLineItem, User, MaterialEmissionReference, \
     MaterialEmissionReferenceFactor, MaterialEmission, TransportEmissionReference, TransportEmissionReferenceFactor, \
