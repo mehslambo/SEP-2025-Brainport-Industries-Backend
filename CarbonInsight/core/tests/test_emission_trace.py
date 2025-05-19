@@ -336,6 +336,11 @@ class EmissionTraceTestCase(APITestCase):
             co_2_emission_factor=420
         )
         EmissionOverrideFactor.objects.create(
+            emission=self.fake_production_energy_emission,
+            lifecycle_stage=LifecycleStage.A4,
+            co_2_emission_factor=420
+        )
+        EmissionOverrideFactor.objects.create(
             emission=self.fake_user_energy_emission,
             lifecycle_stage=LifecycleStage.A5,
             co_2_emission_factor=21
