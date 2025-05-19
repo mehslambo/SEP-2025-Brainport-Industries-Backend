@@ -38,6 +38,7 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
             return reverse("product-production-energy-emissions-detail", kwargs=kwargs)
         return None
 
+
 class ProductBoMLineItemSerializer(serializers.ModelSerializer):
     product_sharing_request_status = serializers.SerializerMethodField()
     line_item_product = ProductSerializer(read_only=True)
@@ -54,8 +55,12 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
         fields = ("id", "quantity", "line_item_product", "line_item_product_id", "parent_product", "product_sharing_request_status", "emissions")
         read_only_fields = ("parent_product", "line_item_product")
 
-    def get_product_sharing_request_status(self, obj:ProductBoMLineItem) -> Union[ProductSharingRequestStatus.choices, Literal["Not requested"]]:
-        product_sharing_request= obj.product_sharing_request
-        if product_sharing_request is not None:
-            return product_sharing_request.status
-        return "Not requested"
+    @extend_schema_field({
+        'type': 'string',
+        'enum': ['Not requested'] + [c.value for c in ProductSharingRequestStatus]
+    })
+    def get_product_sharing_request_status(self, obj:ProductBoMLineItem) -> str:
+        product_sharing_request = obj.product_sharing_request
+        if product_sharing_request is None:
+            return "Not requested"
+        return ProductSharingRequestStatus(product_sharing_request.status)
