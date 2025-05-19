@@ -158,6 +158,7 @@ class EmissionTraceTestCase(APITestCase):
             name="Display",
             description="Display used in various phones",
             supplier=samsung,
+            year_of_construction=2025
         )
         display_self_estimated_pollution = MaterialEmission.objects.create(
             parent_product=display,
@@ -167,7 +168,8 @@ class EmissionTraceTestCase(APITestCase):
         self.iphone = Product.objects.create(
             name="iPhone 17",
             description="Latest iPhone model",
-            supplier=apple
+            supplier=apple,
+            year_of_construction=2025
         )
         iphone_line_processor = ProductBoMLineItem.objects.create(
             parent_product=self.iphone,
