@@ -112,6 +112,15 @@ class Product(models.Model):
             else:
                 # Get the line item's emissions
                 emission_trace = line_item.line_item_product.get_emission_trace()
+                # Hide the children
+                emission_trace.children.clear()
+                emission_trace.mentions.append(
+                    EmissionTraceMention(
+                        mention_class=EmissionTraceMentionClass.INFORMATION,
+                        message=f"Further emission trace details are hidden to protect "
+                                f"{line_item.line_item_product.supplier.name}'s confidentiality."
+                    )
+                )
 
             # Add the line item to the root
             root.children.add(EmissionTraceChild(
