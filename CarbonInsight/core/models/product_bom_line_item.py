@@ -57,6 +57,14 @@ class ProductBoMLineItem(models.Model):
         self.full_clean()
         super().save(*args, **kwargs)
 
+        # Auto-approve sharing if both items belong to the same supplier
+        if self.parent_product.supplier == self.line_item_product.supplier:
+            ProductSharingRequest.objects.update_or_create(
+                product=self.line_item_product,
+                requester=self.parent_product.supplier,
+                status=ProductSharingRequestStatus.ACCEPTED,
+            )
+
     class Meta:
         verbose_name = "Product BoM line item"
         verbose_name_plural = "Product BoM line items"
