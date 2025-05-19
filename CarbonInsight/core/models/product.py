@@ -40,8 +40,8 @@ class Product(models.Model):
     sku = models.CharField(max_length=255)
     reference_impact_unit = models.CharField(
         max_length=255,
-        choices=LifecycleStage.choices,
-        default=LifecycleStage.OTHER,
+        choices=ReferenceImpactUnit.choices,
+        default=ReferenceImpactUnit.OTHER,
     )
     # is_public describes whether the product is listed on the public catalogue
     is_public = models.BooleanField(default=True)
