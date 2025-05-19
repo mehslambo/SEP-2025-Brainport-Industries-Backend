@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "drf_spectacular",
     "django_admin_listfilter_dropdown",
+    "django_countries",
     "polymorphic",
     "reversion",
     "axes",
@@ -228,3 +229,5 @@ SIMPLE_JWT = {
 }
 
 AUTH_USER_MODEL = "core.User"
+
+BASE_URL = "https://carboninsight.win.tue.nl"
