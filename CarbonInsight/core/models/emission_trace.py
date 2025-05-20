@@ -2,24 +2,19 @@ from copy import deepcopy, copy
 from dataclasses import field, dataclass
 from enum import Enum
 from numbers import Number
-from typing import Optional, List, Dict, Tuple, Set, Literal
+from typing import Optional, List, Dict, Tuple, Set, Literal, Union, TYPE_CHECKING
 
 from core.models.lifecycle_stage import LifecycleStage
 from core.models.reference_impact_unit import ReferenceImpactUnit
 
+if TYPE_CHECKING:
+    from core.models import Product, Emission, UserEnergyEmissionReference, TransportEmissionReference, \
+        ProductionEnergyEmissionReference, MaterialEmissionReference
 
 class EmissionTraceMentionClass(Enum):
     INFORMATION = "Information"
     WARNING = "Warning"
     ERROR = "Error"
-
-class EmissionTraceSource(Enum):
-    PRODUCT = "Product"
-    TRANSPORT = "Transport"
-    MATERIAL = "Material"
-    USER_ENERGY = "UserEnergy"
-    PRODUCTION_ENERGY = "ProductionEnergy"
-    OTHER = "Other"
 
 @dataclass
 class EmissionTraceMention:
@@ -47,13 +42,31 @@ class EmissionTraceChild:
 class EmissionTrace:
     label: str
     reference_impact_unit: ReferenceImpactUnit
-    source: EmissionTraceSource
+    related_object: Optional[object] = None
     methodology: Optional[str] = None
     # This contains the emissions up to this stage
     emissions_subtotal: Dict[LifecycleStage, float] = field(default_factory=dict)
     # key = LifecycleStage; value = quantity
     children: Set[EmissionTraceChild] = field(default_factory=set)
     mentions: List[EmissionTraceMention] = field(default_factory=list)
+
+    @property
+    def source(self) -> Optional[Literal["Product", "Emission", "TransportEmissionReference",
+            "UserEnergyEmissionReference", "ProductionEnergyEmissionReference", "MaterialEmissionReference"]]:
+        if isinstance(self.related_object, Product):
+            return "Product"
+        elif isinstance(self.related_object, Emission):
+            return "Emission"
+        elif isinstance(self.related_object, TransportEmissionReference):
+            return "TransportEmissionReference"
+        elif isinstance(self.related_object, UserEnergyEmissionReference):
+            return "UserEnergyEmissionReference"
+        elif isinstance(self.related_object, ProductionEnergyEmissionReference):
+            return "ProductionEnergyEmissionReference"
+        elif isinstance(self.related_object, MaterialEmissionReference):
+            return "MaterialEmissionReference"
+        else:
+            return None
 
     def __str__(self):
         return f"EmissionTrace(label={self.label}, emissions={self.emissions_subtotal}, children={self.children})"

@@ -6,8 +6,7 @@ from django.db import models
 from django.contrib.contenttypes.fields import GenericRelation
 from django_countries.fields import CountryField
 
-from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention, EmissionTraceChild, \
-    EmissionTraceSource
+from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention, EmissionTraceChild
 from .lifecycle_stage import LifecycleStage
 from .product_sharing_request import ProductSharingRequest, ProductSharingRequestStatus
 from .reference_impact_unit import ReferenceImpactUnit
@@ -63,7 +62,7 @@ class Product(models.Model):
             label=f"Product: {self.name}",
             methodology=f"Sum up all the product-level emissions and its line items' emissions.",
             reference_impact_unit=ReferenceImpactUnit(self.reference_impact_unit),
-            source=EmissionTraceSource.PRODUCT,
+            related_object=self,
         )
         # Add own emissions
         for emission_obj in self.emissions.all():
@@ -74,7 +73,7 @@ class Product(models.Model):
             emission_trace = emission_obj_real.get_emission_trace()
             root.children.add(EmissionTraceChild(
                 emission_trace=emission_trace,
-                quantity=emission_obj_real.quantity
+                quantity=emission_obj_real.quantity,
             ))
 
         # Add emissions from line items
@@ -83,7 +82,7 @@ class Product(models.Model):
             if line_item.product_sharing_request is None:
                 emission_trace = EmissionTrace(label=f"Product: {line_item.line_item_product.name}",
                                                reference_impact_unit=ReferenceImpactUnit.OTHER,
-                                               source=EmissionTraceSource.PRODUCT)
+                                               related_object=line_item.line_item_product)
                 emission_trace.mentions.append(EmissionTraceMention(
                     mention_class=EmissionTraceMentionClass.ERROR,
                     message="You have not requested access to this product's PCF data yet."
@@ -92,7 +91,7 @@ class Product(models.Model):
             elif line_item.product_sharing_request.status == ProductSharingRequestStatus.PENDING:
                 emission_trace = EmissionTrace(label=f"Product: {line_item.line_item_product.name}",
                                                reference_impact_unit=ReferenceImpactUnit.OTHER,
-                                               source=EmissionTraceSource.PRODUCT)
+                                               related_object=line_item.line_item_product)
                 emission_trace.mentions.append(EmissionTraceMention(
                     mention_class=EmissionTraceMentionClass.ERROR,
                     message=f"{line_item.product_sharing_request.supplier.name} "
@@ -102,7 +101,7 @@ class Product(models.Model):
             elif line_item.product_sharing_request.status == ProductSharingRequestStatus.REJECTED:
                 emission_trace = EmissionTrace(label=f"Product: {line_item.line_item_product.name}",
                                                reference_impact_unit=ReferenceImpactUnit.OTHER,
-                                               source=EmissionTraceSource.PRODUCT)
+                                               related_object=line_item.line_item_product)
                 emission_trace.mentions.append(EmissionTraceMention(
                     mention_class=EmissionTraceMentionClass.ERROR,
                     message=f"{line_item.product_sharing_request.supplier.name} "

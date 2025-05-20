@@ -1,3 +1,4 @@
+from IPython.core.magic_arguments import real_name
 from django.db import models
 from polymorphic.models import PolymorphicModel
 
@@ -23,7 +24,9 @@ class Emission(PolymorphicModel):
         super().save(*args, **kwargs)
 
     def get_emission_trace(self) -> EmissionTrace:
-        emission_trace = self.get_real_instance()._get_emission_trace()
+        real_instance = self.get_real_instance()
+        emission_trace = real_instance._get_emission_trace()
+        emission_trace.related_object = real_instance
 
         # Check if there are any EmissionOverrideFactors
         # If so, replace the emission trace with the overridden values

@@ -7,7 +7,6 @@ from django.urls import reverse
 from lxml import etree
 
 from CarbonInsight.settings import BASE_URL
-from core.models.emission_trace import EmissionTraceSource
 
 if TYPE_CHECKING:
     from core.models import Product
@@ -117,7 +116,7 @@ def product_to_scsn_xml_tree(product: 'Product') -> etree.Element:
     for emission_trace_child in emission_trace.children:
         etc, qty = emission_trace_child.emission_trace, emission_trace_child.quantity
 
-        if etc.source == EmissionTraceSource.PRODUCT:
+        if isinstance(etc.related_object, Product):
             bom_reference = etree.SubElement(bill_of_materials, "BOMReference")
             id = etree.SubElement(bom_reference, f"{{{nsmap['cbc']}}}ID")
             id.text = "PLACEHOLDER"  # TODO: Remove placeholder
