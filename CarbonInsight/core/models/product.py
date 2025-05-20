@@ -8,6 +8,7 @@ from django_countries.fields import CountryField
 
 from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention, EmissionTraceChild
 from .lifecycle_stage import LifecycleStage
+from .pcf_calculation_method import PcfCalculationMethod
 from .product_sharing_request import ProductSharingRequest, ProductSharingRequestStatus
 from .reference_impact_unit import ReferenceImpactUnit
 from ..exporters.aas import product_to_aas_aasx, product_to_aas_json, product_to_aas_xml
@@ -40,7 +41,12 @@ class Product(models.Model):
     reference_impact_unit = models.CharField(
         max_length=255,
         choices=ReferenceImpactUnit.choices,
-        default=ReferenceImpactUnit.OTHER,
+        default=ReferenceImpactUnit.PIECE,
+    )
+    pcf_calculation_method = models.CharField(
+        max_length=255,
+        choices=PcfCalculationMethod.choices,
+        default=PcfCalculationMethod.ISO_14040_ISO_14044,
     )
     # is_public describes whether the product is listed on the public catalogue
     is_public = models.BooleanField(default=True)

@@ -5,6 +5,7 @@ from numbers import Number
 from typing import Optional, List, Dict, Tuple, Set, Literal, Union, TYPE_CHECKING
 
 from core.models.lifecycle_stage import LifecycleStage
+from core.models.pcf_calculation_method import PcfCalculationMethod
 from core.models.reference_impact_unit import ReferenceImpactUnit
 
 if TYPE_CHECKING:
@@ -44,6 +45,7 @@ class EmissionTrace:
     reference_impact_unit: ReferenceImpactUnit
     related_object: Optional[object] = None
     methodology: Optional[str] = None
+    pcf_calculation_method: PcfCalculationMethod = PcfCalculationMethod.ISO_14040_ISO_14044
     # This contains the emissions up to this stage
     emissions_subtotal: Dict[LifecycleStage, float] = field(default_factory=dict)
     # key = LifecycleStage; value = quantity
@@ -53,6 +55,8 @@ class EmissionTrace:
     @property
     def source(self) -> Optional[Literal["Product", "Emission", "TransportEmissionReference",
             "UserEnergyEmissionReference", "ProductionEnergyEmissionReference", "MaterialEmissionReference"]]:
+        from core.models import Product, Emission, UserEnergyEmissionReference, TransportEmissionReference, \
+            ProductionEnergyEmissionReference, MaterialEmissionReference  # Import here to avoid circular import
         if isinstance(self.related_object, Product):
             return "Product"
         elif isinstance(self.related_object, Emission):

@@ -3,6 +3,7 @@ from polymorphic.models import PolymorphicModel
 
 from .emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceMention
 from .lifecycle_stage import LifecycleStage
+from .pcf_calculation_method import PcfCalculationMethod
 
 
 class Emission(PolymorphicModel):
@@ -12,6 +13,11 @@ class Emission(PolymorphicModel):
         "ProductBoMLineItem",
         through="EmissionBoMLink",
         related_name="emissions",
+    )
+    pcf_calculation_method = models.CharField(
+        max_length=255,
+        choices=PcfCalculationMethod.choices,
+        default=PcfCalculationMethod.ISO_14040_ISO_14044,
     )
 
     class Meta:
