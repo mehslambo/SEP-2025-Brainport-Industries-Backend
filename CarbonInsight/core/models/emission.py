@@ -1,4 +1,3 @@
-from IPython.core.magic_arguments import real_name
 from django.db import models
 from polymorphic.models import PolymorphicModel
 
