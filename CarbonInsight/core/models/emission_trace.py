@@ -77,6 +77,7 @@ class EmissionTrace:
                 quantity=quantity
             )
         )
+        et.mentions.clear()
         return et
 
     def sum_up(self):
