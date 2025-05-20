@@ -101,50 +101,51 @@ def product_to_scsn_xml_tree(product: 'Product') -> etree.Element:
     pcf_excluding_biogenic = etree.SubElement(carbon_footprint, f"{{{nsmap['cac']}}}PCFexcludingBiogenic")
     pcf_excluding_biogenic.text = str(emission_trace.total) # TODO: Update later to split non biogenic and biogenic
 
-    product_carbon_footprint_calculation = etree.SubElement(carbon_footprint, "productCarbonFootprintCalculation")
+    product_carbon_footprint_calculation = etree.SubElement(product_carbon_footprint, f"{{{nsmap['cac']}}}ProductCarbonFootprintCalculation")
 
-    pcf_calculation_method = etree.SubElement(product_carbon_footprint_calculation, "pcfCalculationMethod")
-    pcf_calculation_method.text = emission_trace.methodology  # TODO: Should be updated to refer to standards
+    pcf_calculation_method = etree.SubElement(product_carbon_footprint_calculation, f"{{{nsmap['cac']}}}PCFCalculationMethod")
+    pcf_calculation_method.text = emission_trace.pcf_calculation_method.get_aas_value()
 
     for life_cycle_stage in emission_trace.emissions_subtotal:
         # TODO: The SCSN standard allows for just a singular lifecycle stage.
         #  This is wrong as a process or subproduct can have more than one lifecycle stage.
-        pcf_life_cycle_phase = etree.SubElement(product_carbon_footprint_calculation, "pcfLifeCyclePhase")
+        pcf_life_cycle_phase = etree.SubElement(product_carbon_footprint_calculation, f"{{{nsmap['cac']}}}PCFLifeCyclePhase")
         pcf_life_cycle_phase.text = life_cycle_stage.get_aas_value()
 
-    bill_of_materials = etree.SubElement(product_carbon_footprint_calculation, "billOfMaterials")
+    bill_of_materials = etree.SubElement(product_carbon_footprint_calculation, f"{{{nsmap['cac']}}}BillOfMaterials")
     for emission_trace_child in emission_trace.children:
         etc, qty = emission_trace_child.emission_trace, emission_trace_child.quantity
 
+        from core.models import Product  # Done here to avoid circular import
         if isinstance(etc.related_object, Product):
-            bom_reference = etree.SubElement(bill_of_materials, "BOMReference")
+            bom_reference = etree.SubElement(bill_of_materials, f"{{{nsmap['cac']}}}BOMReference")
             id = etree.SubElement(bom_reference, f"{{{nsmap['cbc']}}}ID")
-            id.text = "PLACEHOLDER"  # TODO: Remove placeholder
+            id.text = str(etc.related_object.id)
             version = etree.SubElement(bom_reference, f"{{{nsmap['cbc']}}}VersionID")
             version.text = "v1.0"
-            external_reference = etree.SubElement(bom_reference, "ExternalReference")
+            external_reference = etree.SubElement(bom_reference, f"{{{nsmap['cac']}}}ExternalReference")
             uri = etree.SubElement(external_reference, f"{{{nsmap['cbc']}}}URI")
             uri.text = "PLACEHOLDER"  # TODO: Remove placeholder
             file_name = etree.SubElement(external_reference, f"{{{nsmap['cbc']}}}FileName")
             file_name.text = "PLACEHOLDER"  # TODO: Remove placeholder
-            description = etree.SubElement(bom_reference, f"{{{nsmap['cbc']}}}Description")
+            description = etree.SubElement(external_reference, f"{{{nsmap['cbc']}}}Description")
             description.text = etc.label
             pcf_excluding_biogenic = etree.SubElement(bom_reference, f"{{{nsmap['cac']}}}PCFexcludingBiogenic")
             pcf_excluding_biogenic.text = str(etc.total)
         else:
-            pcf_process = etree.SubElement(product_carbon_footprint_calculation, "pcfProcess")
-            boundary_process_description = etree.SubElement(pcf_process, "boundaryProcessDescription")
+            pcf_process = etree.SubElement(product_carbon_footprint_calculation, f"{{{nsmap['cac']}}}PCFProcess")
+            boundary_process_description = etree.SubElement(pcf_process, f"{{{nsmap['cac']}}}BoundaryProcessDescription")
             boundary_process_description.text = etc.label
             if etc.methodology is not None:
                 boundary_process_description.text += " - " + etc.methodology
             pcf_excluding_biogenic = etree.SubElement(pcf_process, f"{{{nsmap['cac']}}}PCFexcludingBiogenic")
             pcf_excluding_biogenic.text = str(etc.total)
-            pcf_calculation_method = etree.SubElement(pcf_process, "pcfCalculationMethod")
-            pcf_calculation_method.text = etc.methodology  # TODO: Should be updated to refer to standards
-            explanatory_statement = etree.SubElement(pcf_process, "explanatoryStatement")
+            pcf_calculation_method = etree.SubElement(pcf_process, f"{{{nsmap['cac']}}}PCFCalculationMethod")
+            pcf_calculation_method.text = etc.pcf_calculation_method.get_aas_value()
+            explanatory_statement = etree.SubElement(pcf_process, f"{{{nsmap['cac']}}}ExplanatoryStatement")
             explanatory_statement.text = etc.methodology
             # TODO: Make allocation rules description stick to the code lists from SCSN?
-            allocation_rules_description = etree.SubElement(pcf_process, "allocationRulesDescription")
+            allocation_rules_description = etree.SubElement(pcf_process, f"{{{nsmap['cac']}}}AllocationRulesDescription")
             allocation_rules_description.text = f"Allocation based on {etc.reference_impact_unit.value}"
 
     return measurement
