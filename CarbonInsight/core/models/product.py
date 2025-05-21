@@ -86,7 +86,7 @@ class Product(models.Model):
         # Add emissions from line items
         for line_item in self.line_items.all():
             # Check if the line item is shared and if the request is accepted
-            if line_item.product_sharing_request is None:
+            if line_item.product_sharing_request_status is None:
                 emission_trace = EmissionTrace(
                     label=f"Product: {line_item.line_item_product.name}",
                     reference_impact_unit=ReferenceImpactUnit.OTHER,
@@ -98,7 +98,7 @@ class Product(models.Model):
                     message="You have not requested access to this product's PCF data yet."
                 ))
 
-            elif line_item.product_sharing_request.status == ProductSharingRequestStatus.PENDING:
+            elif line_item.product_sharing_request_status == ProductSharingRequestStatus.PENDING:
                 emission_trace = EmissionTrace(
                     label=f"Product: {line_item.line_item_product.name}",
                     reference_impact_unit=ReferenceImpactUnit.OTHER,
@@ -110,7 +110,7 @@ class Product(models.Model):
                             f"has not accepted your PCF data sharing request yet."
                 ))
 
-            elif line_item.product_sharing_request.status == ProductSharingRequestStatus.REJECTED:
+            elif line_item.product_sharing_request_status == ProductSharingRequestStatus.REJECTED:
                 emission_trace = EmissionTrace(
                     label=f"Product: {line_item.line_item_product.name}",
                     reference_impact_unit=ReferenceImpactUnit.OTHER,
