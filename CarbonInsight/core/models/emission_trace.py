@@ -110,4 +110,4 @@ class EmissionTrace:
 
     @property
     def total(self) -> float:
-        return float(self)
+        return round(float(self), 2)

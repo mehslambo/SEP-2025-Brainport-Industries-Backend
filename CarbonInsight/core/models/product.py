@@ -69,6 +69,7 @@ class Product(models.Model):
             methodology=f"Sum up all the product-level emissions and its line items' emissions.",
             reference_impact_unit=ReferenceImpactUnit(self.reference_impact_unit),
             related_object=self,
+            pcf_calculation_method=PcfCalculationMethod(self.pcf_calculation_method),
         )
         # Add own emissions
         for emission_obj in self.emissions.all():
@@ -86,18 +87,23 @@ class Product(models.Model):
         for line_item in self.line_items.all():
             # Check if the line item is shared and if the request is accepted
             if line_item.product_sharing_request is None:
-                emission_trace = EmissionTrace(label=f"Product: {line_item.line_item_product.name}",
-                                               reference_impact_unit=ReferenceImpactUnit.OTHER,
-                                               related_object=line_item.line_item_product)
+                emission_trace = EmissionTrace(
+                    label=f"Product: {line_item.line_item_product.name}",
+                    reference_impact_unit=ReferenceImpactUnit.OTHER,
+                    related_object=line_item.line_item_product,
+                    pcf_calculation_method=PcfCalculationMethod(self.pcf_calculation_method)
+                )
                 emission_trace.mentions.append(EmissionTraceMention(
                     mention_class=EmissionTraceMentionClass.ERROR,
                     message="You have not requested access to this product's PCF data yet."
                 ))
 
             elif line_item.product_sharing_request.status == ProductSharingRequestStatus.PENDING:
-                emission_trace = EmissionTrace(label=f"Product: {line_item.line_item_product.name}",
-                                               reference_impact_unit=ReferenceImpactUnit.OTHER,
-                                               related_object=line_item.line_item_product)
+                emission_trace = EmissionTrace(
+                    label=f"Product: {line_item.line_item_product.name}",
+                    reference_impact_unit=ReferenceImpactUnit.OTHER,
+                    related_object=line_item.line_item_product,
+                    pcf_calculation_method=PcfCalculationMethod(self.pcf_calculation_method))
                 emission_trace.mentions.append(EmissionTraceMention(
                     mention_class=EmissionTraceMentionClass.ERROR,
                     message=f"{line_item.product_sharing_request.supplier.name} "
@@ -105,9 +111,12 @@ class Product(models.Model):
                 ))
 
             elif line_item.product_sharing_request.status == ProductSharingRequestStatus.REJECTED:
-                emission_trace = EmissionTrace(label=f"Product: {line_item.line_item_product.name}",
-                                               reference_impact_unit=ReferenceImpactUnit.OTHER,
-                                               related_object=line_item.line_item_product)
+                emission_trace = EmissionTrace(
+                    label=f"Product: {line_item.line_item_product.name}",
+                    reference_impact_unit=ReferenceImpactUnit.OTHER,
+                    related_object=line_item.line_item_product,
+                    pcf_calculation_method=PcfCalculationMethod(self.pcf_calculation_method)
+                )
                 emission_trace.mentions.append(EmissionTraceMention(
                     mention_class=EmissionTraceMentionClass.ERROR,
                     message=f"{line_item.product_sharing_request.supplier.name} "
