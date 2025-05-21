@@ -9,6 +9,17 @@ class EmissionTraceSerializer(DataclassSerializer):
 
     class Meta:
         dataclass = EmissionTrace
+        fields = (
+            "label",
+            "reference_impact_unit",
+            #"related_object",
+            "methodology",
+            "emissions_subtotal",
+            "children",
+            "mentions",
+            "total",
+            "pcf_calculation_method",
+        )
 
     def get_total(self, obj: EmissionTrace) -> float:
         return obj.total
