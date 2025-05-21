@@ -11,7 +11,7 @@ from CarbonInsight.settings import BASE_URL
 if TYPE_CHECKING:
     from core.models import Product
 
-def product_to_scsn_xml_tree(product: 'Product') -> etree.Element:
+def product_to_scsn_xml_tree(product: 'Product', include_filler_data:bool = True) -> etree.Element:
     nsmap = {
         None: "urn:scsn:names:specification:ubl:schema:xsd:Measurement",
         "xsi": "http://www.w3.org/2001/XMLSchema-instance",
@@ -27,47 +27,50 @@ def product_to_scsn_xml_tree(product: 'Product') -> etree.Element:
     issue_date = etree.SubElement(measurement, f"{{{nsmap['cbc']}}}IssueDate")
     issue_date.text = datetime.now().date().isoformat()
 
-    # TODO: Buyer customer party is same as Seller customer party because we don't have a buyer
-    #  in the system. We should probably ask user to whom they're selling before we generate the xml.
-    buyer_customer_party = etree.SubElement(measurement, f"{{{nsmap['cac']}}}BuyerCustomerParty")
-    party = etree.SubElement(buyer_customer_party, f"{{{nsmap['cac']}}}Party")
-    party_identification = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyIdentification")
-    party_identification_id = etree.SubElement(party_identification, f"{{{nsmap['cbc']}}}ID")
-    party_identification_id.set("schemeID", "NL:KVK")
-    party_identification_id.text = product.supplier.business_registration_number
+    if include_filler_data:
+        # TODO: We are populating buyer and seller with the same data to craft a semantically correct XML.
+        #  This is not correct as the buyer and seller are different parties, but CarbonInsight does not
+        #  have this information. Sara Manders said we can use placeholders for this as users will just extract
+        #  the PCF data from the XML and not use our own XML in its entirety.
+        buyer_customer_party = etree.SubElement(measurement, f"{{{nsmap['cac']}}}BuyerCustomerParty")
+        party = etree.SubElement(buyer_customer_party, f"{{{nsmap['cac']}}}Party")
+        party_identification = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyIdentification")
+        party_identification_id = etree.SubElement(party_identification, f"{{{nsmap['cbc']}}}ID")
+        party_identification_id.set("schemeID", "NL:KVK")
+        party_identification_id.text = product.supplier.business_registration_number
 
-    party_name = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyName")
-    party_name_name = etree.SubElement(party_name, f"{{{nsmap['cbc']}}}Name")
-    party_name_name.text = product.supplier.name
+        party_name = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyName")
+        party_name_name = etree.SubElement(party_name, f"{{{nsmap['cbc']}}}Name")
+        party_name_name.text = product.supplier.name
 
-    seller_supplier_party = etree.SubElement(measurement, f"{{{nsmap['cac']}}}SellerSupplierParty")
-    party = etree.SubElement(seller_supplier_party, f"{{{nsmap['cac']}}}Party")
-    party_identification = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyIdentification")
-    party_identification_id = etree.SubElement(party_identification, f"{{{nsmap['cbc']}}}ID")
-    party_identification_id.set("schemeID", "NL:KVK")
-    party_identification_id.text = product.supplier.business_registration_number
+        seller_supplier_party = etree.SubElement(measurement, f"{{{nsmap['cac']}}}SellerSupplierParty")
+        party = etree.SubElement(seller_supplier_party, f"{{{nsmap['cac']}}}Party")
+        party_identification = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyIdentification")
+        party_identification_id = etree.SubElement(party_identification, f"{{{nsmap['cbc']}}}ID")
+        party_identification_id.set("schemeID", "NL:KVK")
+        party_identification_id.text = product.supplier.business_registration_number
 
-    party_name = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyName")
-    party_name_name = etree.SubElement(party_name, f"{{{nsmap['cbc']}}}Name")
-    party_name_name.text = product.supplier.name
+        party_name = etree.SubElement(party, f"{{{nsmap['cac']}}}PartyName")
+        party_name_name = etree.SubElement(party_name, f"{{{nsmap['cbc']}}}Name")
+        party_name_name.text = product.supplier.name
 
-    document = etree.SubElement(measurement, "Document")
-    id = etree.SubElement(document, f"{{{nsmap['cbc']}}}ID")
-    id.text = str(product.id)
+        document = etree.SubElement(measurement, "Document")
+        id = etree.SubElement(document, f"{{{nsmap['cbc']}}}ID")
+        id.text = str(product.id)
 
-    for line_item in product.line_items.all():
-        order_line_reference = etree.SubElement(document, f"{{{nsmap['cac']}}}OrderLineReference")
-        line_id = etree.SubElement(order_line_reference, f"{{{nsmap['cbc']}}}LineID")
-        line_id.text = str(line_item.id)
-        order_reference = etree.SubElement(order_line_reference, f"{{{nsmap['cac']}}}OrderReference")
-        id = etree.SubElement(order_reference, f"{{{nsmap['cbc']}}}ID")
-        id.text = "PLACEHOLDER"
+        for line_item in product.line_items.all():
+            order_line_reference = etree.SubElement(document, f"{{{nsmap['cac']}}}OrderLineReference")
+            line_id = etree.SubElement(order_line_reference, f"{{{nsmap['cbc']}}}LineID")
+            line_id.text = str(line_item.id)
+            order_reference = etree.SubElement(order_line_reference, f"{{{nsmap['cac']}}}OrderReference")
+            id = etree.SubElement(order_reference, f"{{{nsmap['cbc']}}}ID")
+            id.text = "PLACEHOLDER"
 
-    attachment = etree.SubElement(document, f"{{{nsmap['cac']}}}Attachment")
-    external_reference = etree.SubElement(attachment, f"{{{nsmap['cac']}}}ExternalReference")
+        attachment = etree.SubElement(document, f"{{{nsmap['cac']}}}Attachment")
+        external_reference = etree.SubElement(attachment, f"{{{nsmap['cac']}}}ExternalReference")
 
-    document_type = etree.SubElement(external_reference, f"{{{nsmap['cbc']}}}FormatCode")
-    document_type.text = "PCF"
+        document_type = etree.SubElement(external_reference, f"{{{nsmap['cbc']}}}FormatCode")
+        document_type.text = "PCF"
 
     product_carbon_footprint = etree.SubElement(measurement, f"{{{nsmap['cac']}}}ProductCarbonFootprint")
     updated = etree.SubElement(product_carbon_footprint, f"{{{nsmap['cac']}}}Updated")
@@ -150,8 +153,16 @@ def product_to_scsn_xml_tree(product: 'Product') -> etree.Element:
 
     return measurement
 
-def product_to_scsn_xml(product: 'Product') -> BytesIO:
-    tree = product_to_scsn_xml_tree(product)
+def product_to_scsn_pcf_xml(product: 'Product') -> BytesIO:
+    tree = product_to_scsn_xml_tree(product, include_filler_data=False)
+
+    bytes_io = BytesIO()
+    bytes_io.write(etree.tostring(tree, pretty_print=True, xml_declaration=True, encoding="UTF-8"))
+    bytes_io.seek(0)
+    return bytes_io
+
+def product_to_scsn_full_xml(product: 'Product') -> BytesIO:
+    tree = product_to_scsn_xml_tree(product, include_filler_data=True)
 
     bytes_io = BytesIO()
     bytes_io.write(etree.tostring(tree, pretty_print=True, xml_declaration=True, encoding="UTF-8"))
