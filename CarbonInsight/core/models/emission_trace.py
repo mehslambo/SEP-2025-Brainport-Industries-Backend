@@ -55,14 +55,14 @@ class EmissionTrace:
     mentions: List[EmissionTraceMention] = field(default_factory=list)
 
     @property
-    def source(self) -> Optional[Literal["Product", "Emission", "TransportEmissionReference",
-            "UserEnergyEmissionReference", "ProductionEnergyEmissionReference", "MaterialEmissionReference"]]:
-        from core.models import Product, Emission, UserEnergyEmissionReference, TransportEmissionReference, \
-            ProductionEnergyEmissionReference, MaterialEmissionReference  # Import here to avoid circular import
+    def source(self) -> Optional[str]:
+        from core.models import (Product, Emission,
+                                 UserEnergyEmission, UserEnergyEmissionReference,
+                                 TransportEmission, TransportEmissionReference,
+                                 ProductionEnergyEmission, ProductionEnergyEmissionReference,
+                                 MaterialEmission, MaterialEmissionReference)  # Import here to avoid circular import
         if isinstance(self.related_object, Product):
             return "Product"
-        elif isinstance(self.related_object, Emission):
-            return "Emission"
         elif isinstance(self.related_object, TransportEmissionReference):
             return "TransportEmissionReference"
         elif isinstance(self.related_object, UserEnergyEmissionReference):
@@ -71,6 +71,16 @@ class EmissionTrace:
             return "ProductionEnergyEmissionReference"
         elif isinstance(self.related_object, MaterialEmissionReference):
             return "MaterialEmissionReference"
+        elif isinstance(self.related_object, TransportEmission):
+            return "TransportEmission"
+        elif isinstance(self.related_object, UserEnergyEmission):
+            return "UserEnergyEmission"
+        elif isinstance(self.related_object, ProductionEnergyEmission):
+            return "ProductionEnergyEmission"
+        elif isinstance(self.related_object, MaterialEmission):
+            return "MaterialEmission"
+        elif isinstance(self.related_object, Emission):
+            return "Emission"
         else:
             return None
 
