@@ -435,7 +435,7 @@ class EmissionTraceTestCase(APITestCase):
                              trace.emissions_subtotal[lifecycle_stage])
 
         self.assertEqual(
-            trace.mentions[1].mention_class,
+            trace.mentions[0].mention_class,
             EmissionTraceMentionClass.WARNING
         )
 
@@ -582,41 +582,47 @@ class EmissionTraceTestCase(APITestCase):
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = product.get_emission_trace()
 
-        #TODO: Update this field if the label fields in trace changes
         for trace_child in returned_trace.children:
-            if trace_child.emission_trace.related_object.__class__ == MaterialEmission:
-                self.assertEqual(
-                    trace_child.emission_trace.mentions[0].mention_class,
-                    EmissionTraceMentionClass.INFORMATION
-                )
-            elif trace_child.emission_trace.related_object.__class__ == TransportEmission:
-                self.assertEqual(
-                    trace_child.emission_trace.mentions[0].mention_class,
-                    EmissionTraceMentionClass.WARNING
-                )
-            elif trace_child.emission_trace.related_object.__class__ == UserEnergyEmission:
-                self.assertEqual(
-                    trace_child.emission_trace.mentions[0].mention_class,
-                    EmissionTraceMentionClass.INFORMATION
-                )
-            elif trace_child.emission_trace.related_object.__class__ == ProductionEnergyEmission:
-                self.assertEqual(
-                    trace_child.emission_trace.mentions[0].mention_class,
-                    EmissionTraceMentionClass.WARNING
-                )
-            else:
-                if "Pins" in trace_child.emission_trace.label:
-                    self.assertEqual(
-                        trace_child.emission_trace.mentions[0].mention_class,
-                        EmissionTraceMentionClass.WARNING
-                    )
-                elif "Casing" in trace_child.emission_trace.label:
+            if trace_child.emission_trace.related_object.__class__ == Product:
+                if product.supplier == trace_child.emission_trace.related_object.supplier:
+                    if len(trace_child.emission_trace.related_object.override_factors.all()) == 0:
+                        self.assertEqual(
+                            trace_child.emission_trace.mentions[0].mention_class,
+                            EmissionTraceMentionClass.INFORMATION
+                        )
+                    else:
+                        self.assertEqual(
+                            trace_child.emission_trace.mentions[0].mention_class,
+                            EmissionTraceMentionClass.WARNING
+                        )
+                elif ProductSharingRequest.objects.filter(
+                        product = trace_child.emission_trace.related_object,
+                        requester = product.supplier,
+                        status = ProductSharingRequestStatus.ACCEPTED,
+                ).exists():
+                    if len(trace_child.emission_trace.related_object.override_factors.all()) == 0:
+                        self.assertEqual(
+                            trace_child.emission_trace.mentions[0].mention_class,
+                            EmissionTraceMentionClass.INFORMATION
+                        )
+                    else:
+                        self.assertEqual(
+                            trace_child.emission_trace.mentions[0].mention_class,
+                            EmissionTraceMentionClass.WARNING
+                        )
+                else:
                     self.assertEqual(
                         trace_child.emission_trace.mentions[0].mention_class,
                         EmissionTraceMentionClass.ERROR
                     )
+            else:
+                if len(trace_child.emission_trace.related_object.override_factors.all()) == 0:
+                    self.assertEqual(
+                        trace_child.emission_trace.mentions,
+                        []
+                    )
                 else:
                     self.assertEqual(
                         trace_child.emission_trace.mentions[0].mention_class,
-                        EmissionTraceMentionClass.INFORMATION
+                        EmissionTraceMentionClass.WARNING
                     )
