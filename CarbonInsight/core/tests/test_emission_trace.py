@@ -6,7 +6,7 @@ from core.models import CompanyMembership, Product, ProductBoMLineItem, User, Ma
     ProductionEnergyEmission, UserEnergyEmission, ProductionEnergyEmissionReferenceFactor, \
     UserEnergyEmissionReferenceFactor, ProductSharingRequest, ProductSharingRequestStatus, EmissionOverrideFactor
 from core.models.company import Company
-from core.models.emission_trace import EmissionTrace, EmissionTraceMentionClass, EmissionTraceSource
+from core.models.emission_trace import EmissionTrace, EmissionTraceMentionClass
 from core.models.lifecycle_stage import LifecycleStage
 from core.models.product import ProductEmissionOverrideFactor
 
@@ -478,7 +478,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.processor_material_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.MATERIAL)
+        self.assertIsInstance(returned_trace.related_object, MaterialEmission)
         # Check if the quantity is returned correctly
         for child in returned_trace.children:
             self.assertEqual(emission.weight, child.quantity)
@@ -488,7 +488,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.fake_material_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.MATERIAL)
+        self.assertIsInstance(returned_trace.related_object, MaterialEmission)
 
         self._check_emission_trace_overriden(emission, returned_trace)
 
@@ -502,7 +502,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.iphone_line_processor_transport
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.TRANSPORT)
+        self.assertIsInstance(returned_trace.related_object, TransportEmission)
         quantity = emission.weight * emission.distance
         for child in returned_trace.children:
             self.assertEqual(quantity, child.quantity)
@@ -512,8 +512,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.fake_transport_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.TRANSPORT)
-
+        self.assertIsInstance(returned_trace.related_object, TransportEmission)
         self._check_emission_trace_overriden(emission, returned_trace)
 
     def test_production_energy_emission_reference_get_emission_traces(self):
@@ -526,7 +525,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.iphone_assembly_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.PRODUCTION_ENERGY)
+        self.assertIsInstance(returned_trace.related_object, ProductionEnergyEmission)
         for child in returned_trace.children:
             self.assertEqual(emission.energy_consumption, child.quantity)
         self._check_emission_trace(returned_trace)
@@ -535,7 +534,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.fake_production_energy_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.PRODUCTION_ENERGY)
+        self.assertIsInstance(returned_trace.related_object, ProductionEnergyEmission)
 
         self._check_emission_trace_overriden(emission, returned_trace)
 
@@ -549,7 +548,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.iphone_charging_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.USER_ENERGY)
+        self.assertIsInstance(returned_trace.related_object, UserEnergyEmission)
         for child in returned_trace.children:
             self.assertEqual(emission.energy_consumption, child.quantity)
         self._check_emission_trace(returned_trace)
@@ -558,7 +557,7 @@ class EmissionTraceTestCase(APITestCase):
         emission = self.fake_user_energy_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.USER_ENERGY)
+        self.assertIsInstance(returned_trace.related_object, UserEnergyEmission)
 
         self._check_emission_trace_overriden(emission, returned_trace)
 
@@ -566,7 +565,7 @@ class EmissionTraceTestCase(APITestCase):
         product = self.processor
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = product.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.PRODUCT)
+        self.assertIsInstance(returned_trace.related_object, Product)
         #Pass quantity as 1 since the method only needs to sum up the sub-totals of children without multiplication
         self._check_product_emission_trace(returned_trace)
 
@@ -574,7 +573,7 @@ class EmissionTraceTestCase(APITestCase):
         product = self.iphone
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = product.get_emission_trace()
-        self.assertEqual(returned_trace.source,EmissionTraceSource.PRODUCT)
+        self.assertIsInstance(returned_trace.related_object, Product)
         #Pass quantity as 1 since the method only needs to sum up the sub-totals of children without multiplication
         self._check_product_emission_trace(returned_trace)
 
@@ -585,24 +584,24 @@ class EmissionTraceTestCase(APITestCase):
 
         #TODO: Update this field if the label fields in trace changes
         for trace_child in returned_trace.children:
-            if trace_child.emission_trace.source == EmissionTraceSource.MATERIAL:
+            if trace_child.emission_trace.related_object.__class__ == MaterialEmission:
                 self.assertEqual(
                     trace_child.emission_trace.mentions[0].mention_class,
                     EmissionTraceMentionClass.INFORMATION
                 )
-            elif trace_child.emission_trace.source == EmissionTraceSource.TRANSPORT:
+            elif trace_child.emission_trace.related_object.__class__ == TransportEmission:
                 self.assertEqual(
-                    trace_child.emission_trace.mentions[1].mention_class,
+                    trace_child.emission_trace.mentions[0].mention_class,
                     EmissionTraceMentionClass.WARNING
                 )
-            elif trace_child.emission_trace.source == EmissionTraceSource.USER_ENERGY:
+            elif trace_child.emission_trace.related_object.__class__ == UserEnergyEmission:
                 self.assertEqual(
                     trace_child.emission_trace.mentions[0].mention_class,
                     EmissionTraceMentionClass.INFORMATION
                 )
-            elif trace_child.emission_trace.source == EmissionTraceSource.PRODUCTION_ENERGY:
+            elif trace_child.emission_trace.related_object.__class__ == ProductionEnergyEmission:
                 self.assertEqual(
-                    trace_child.emission_trace.mentions[1].mention_class,
+                    trace_child.emission_trace.mentions[0].mention_class,
                     EmissionTraceMentionClass.WARNING
                 )
             else:
