@@ -5,7 +5,7 @@ from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers
 from core.models import ProductBoMLineItem, ProductSharingRequestStatus, Product, Emission, TransportEmission, \
     MaterialEmission, UserEnergyEmission, ProductionEnergyEmission
-from core.serializers import ProductSerializer
+from core.serializers.product_serializer import ProductSerializer
 
 class EmissionBoMSerializer(serializers.ModelSerializer):
     type = serializers.SerializerMethodField(label="Emission type")
