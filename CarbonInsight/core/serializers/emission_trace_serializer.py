@@ -19,6 +19,7 @@ class EmissionTraceSerializer(DataclassSerializer):
             "mentions",
             "total",
             "pcf_calculation_method",
+            "source"
         )
 
     def get_total(self, obj: EmissionTrace) -> float:
