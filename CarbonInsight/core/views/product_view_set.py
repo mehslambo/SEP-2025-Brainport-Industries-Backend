@@ -15,7 +15,7 @@ from rest_framework.parsers import FileUploadParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 
-from core.importers.aas import aasx_aas_to_db
+from core.importers.aas import aas_aasx_to_db, aas_json_to_db, aas_xml_to_db
 from core.models import Product, Company
 from core.models.ai_conversation_log import AIConversationLog
 from core.permissions import ProductPermission
@@ -292,7 +292,7 @@ class ProductViewSet(
             permission_classes=[IsAuthenticated, ProductPermission],
             url_path="import/aas_aasx")
     def import_aas_aasx(self, request, *args, **kwargs):
-        # 1) Ensure exactly one file was sent
+        # Ensure exactly one file was sent
         if 'file' not in request.FILES or len(request.FILES) != 1:
             return Response(
                 {"detail": "Please upload exactly one file under the 'file' key."},
@@ -301,7 +301,7 @@ class ProductViewSet(
 
         uploaded = request.FILES['file']
 
-        # 2) Validate extension
+        # Validate extension
         validator = FileExtensionValidator(allowed_extensions=['aasx'])
         try:
             validator(uploaded)
@@ -311,13 +311,99 @@ class ProductViewSet(
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # 3) Read into BytesIO
+        # Read into BytesIO
         file_bytes = uploaded.read()
         file_io = BytesIO(file_bytes)
 
-        product = aasx_aas_to_db(file_io, self.get_parent_company())
+        product = aas_aasx_to_db(file_io, self.get_parent_company())
 
-        # 4. Serialize and return the newly created Product
+        # Serialize and return the newly created Product
+        serializer = self.get_serializer(product)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Create product from AAS JSON file",
+        description=(
+                "Creates a new product from an uploaded AAS JSON file. "
+                "The file should be uploaded as a multipart/form-data request with the key 'file'."
+        ),
+        request=OpenApiTypes.BINARY,
+    )
+    @action(detail=False, methods=["post"],
+            parser_classes=[MultiPartParser],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="import/aas_json")
+    def import_aas_json(self, request, *args, **kwargs):
+        # Ensure exactly one file was sent
+        if 'file' not in request.FILES or len(request.FILES) != 1:
+            return Response(
+                {"detail": "Please upload exactly one file under the 'file' key."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        uploaded = request.FILES['file']
+
+        # Validate extension
+        validator = FileExtensionValidator(allowed_extensions=['json'])
+        try:
+            validator(uploaded)
+        except ValidationError:
+            return Response(
+                {"detail": "Invalid file extension. Only .json is allowed."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Read into BytesIO
+        file_bytes = uploaded.read()
+        file_io = BytesIO(file_bytes)
+
+        product = aas_json_to_db(file_io, self.get_parent_company())
+
+        # Serialize and return the newly created Product
+        serializer = self.get_serializer(product)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Create product from AAS XML file",
+        description=(
+                "Creates a new product from an uploaded AAS XML file. "
+                "The file should be uploaded as a multipart/form-data request with the key 'file'."
+        ),
+        request=OpenApiTypes.BINARY,
+    )
+    @action(detail=False, methods=["post"],
+            parser_classes=[MultiPartParser],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="import/aas_xml")
+    def import_aas_xml(self, request, *args, **kwargs):
+        # Ensure exactly one file was sent
+        if 'file' not in request.FILES or len(request.FILES) != 1:
+            return Response(
+                {"detail": "Please upload exactly one file under the 'file' key."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        uploaded = request.FILES['file']
+
+        # Validate extension
+        validator = FileExtensionValidator(allowed_extensions=['xml'])
+        try:
+            validator(uploaded)
+        except ValidationError:
+            return Response(
+                {"detail": "Invalid file extension. Only .xml is allowed."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Read into BytesIO
+        file_bytes = uploaded.read()
+        file_io = BytesIO(file_bytes)
+
+        product = aas_xml_to_db(file_io, self.get_parent_company())
+
+        # Serialize and return the newly created Product
         serializer = self.get_serializer(product)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 

@@ -1,11 +1,13 @@
 import logging
 from decimal import Decimal
-from io import BytesIO
+from io import BytesIO, TextIOWrapper
 from typing import Iterable, Tuple
 
 from basyx.aas.adapter.aasx import DictSupplementaryFileContainer, AASXReader
+from basyx.aas.adapter.json import read_aas_json_file_into
 from basyx.aas.model import DictObjectStore, Property, MultiLanguageProperty, SubmodelElementCollection, \
     SubmodelElementList
+from aas_test_engines.file import *
 from django.core.exceptions import ValidationError
 
 from core.models import Product, Company, Emission, LifecycleStage, TransportEmission, UserEnergyEmission, \
@@ -123,16 +125,7 @@ def aas_to_emissions(objects: DictObjectStore) -> Tuple[Iterable[Emission], Iter
 
     return emissions, emission_override_factors
 
-
-
-
-def aasx_aas_to_db(file:BytesIO, supplier:Company) -> Product:
-    objects = DictObjectStore()
-    files = DictSupplementaryFileContainer()
-    with AASXReader(file) as reader:
-        core_props = reader.get_core_properties()
-        ids = reader.read_into(objects, files)
-
+def aas_objects_to_db(objects: DictObjectStore, supplier:Company) -> Product:
     product = aas_to_product(objects)
     product.supplier = supplier
     product.save()
@@ -144,3 +137,63 @@ def aasx_aas_to_db(file:BytesIO, supplier:Company) -> Product:
     for override_factor in emission_override_factors:
         override_factor.save()
     return product
+
+def aas_aasx_to_db(file:BytesIO, supplier:Company) -> Product:
+    validate_aas_aasx(file)
+
+    objects = DictObjectStore()
+    files = DictSupplementaryFileContainer()
+    with AASXReader(file) as reader:
+        core_props = reader.get_core_properties()
+        ids = reader.read_into(objects, files)
+
+    return aas_objects_to_db(objects, supplier)
+
+def aas_json_to_db(file:BytesIO, supplier:Company) -> Product:
+    validate_aas_json(file)
+
+    objects = DictObjectStore()
+    read_aas_json_file_into(objects, file)
+
+    return aas_objects_to_db(objects, supplier)
+
+def aas_xml_to_db(file:BytesIO, supplier:Company) -> Product:
+    validate_aas_xml(file)
+
+    objects = DictObjectStore()
+    read_aas_json_file_into(objects, file)
+
+    return aas_objects_to_db(objects, supplier)
+
+def get_error_critical_messages(result: AasTestResult) -> list[str]:
+    errors = []
+    if result.level == Level.CRITICAL:
+        errors.append(result.message)
+    elif result.level == Level.ERROR:
+        errors.append(result.message)
+    for sub_result in result.sub_results:
+        errors.extend(get_error_critical_messages(sub_result))
+    return errors
+
+def validate_aas_aasx(file:BytesIO, silent:bool=False) -> bool:
+    result = check_aasx_file(file)  # I KNOW THIS IS A TYPING ISSUE, BUT USING TEXTIO CRASHES THE CHECKER
+    file.seek(0)
+    if not silent and not result.ok():
+        raise ValidationError(f"AAS AASX file is not valid: \n"+'\n'.join(get_error_critical_messages(result)))
+    return result.ok()
+
+def validate_aas_json(file:BytesIO, silent:bool=False) -> bool:
+    text_io = TextIOWrapper(file)
+    result = check_json_file(text_io)
+    file.seek(0)
+    if not silent and not result.ok():
+        raise ValidationError(f"AAS JSON file is not valid: \n"+'\n'.join(get_error_critical_messages(result)))
+    return result.ok()
+
+def validate_aas_xml(file:BytesIO, silent:bool=False) -> bool:
+    text_io = TextIOWrapper(file)
+    result = check_xml_file(text_io)
+    file.seek(0)
+    if not silent and not result.ok():
+        raise ValidationError(f"AAS XML file is not valid: \n"+'\n'.join(get_error_critical_messages(result)))
+    return result.ok()
