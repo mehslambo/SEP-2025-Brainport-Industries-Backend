@@ -28,7 +28,7 @@ class Product(models.Model):
         related_name="products",
     )
     description = models.TextField()
-    manufacturer_name = models.CharField(max_length=255)
+    manufacturer_name = models.CharField(max_length=255, null=True, blank=True)
     manufacturer_country = CountryField()
     manufacturer_city = models.CharField(max_length=255)
     manufacturer_street = models.CharField(max_length=255)
