@@ -3,9 +3,9 @@ from io import BytesIO
 from django.core.validators import FileExtensionValidator
 from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, inline_serializer
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, serializers
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -285,7 +285,14 @@ class ProductViewSet(
             "Creates a new product from an uploaded AAS AASX file. "
             "The file should be uploaded as a multipart/form-data request with the key 'file'."
         ),
-        request=OpenApiTypes.BINARY,
+        request={
+            'multipart/form-data': inline_serializer(
+                name='InlineUploadSerializer',
+                fields={
+                    'file': serializers.FileField(),
+                },
+            ),
+        },
     )
     @action(detail=False, methods=["post"],
             parser_classes=[MultiPartParser],
@@ -328,7 +335,14 @@ class ProductViewSet(
                 "Creates a new product from an uploaded AAS JSON file. "
                 "The file should be uploaded as a multipart/form-data request with the key 'file'."
         ),
-        request=OpenApiTypes.BINARY,
+        request = {
+            'multipart/form-data': inline_serializer(
+                name='InlineUploadSerializer',
+                fields={
+                    'file': serializers.FileField(),
+                },
+            ),
+        },
     )
     @action(detail=False, methods=["post"],
             parser_classes=[MultiPartParser],
@@ -371,7 +385,14 @@ class ProductViewSet(
                 "Creates a new product from an uploaded AAS XML file. "
                 "The file should be uploaded as a multipart/form-data request with the key 'file'."
         ),
-        request=OpenApiTypes.BINARY,
+        request={
+            'multipart/form-data': inline_serializer(
+                name='InlineUploadSerializer',
+                fields={
+                    'file': serializers.FileField(),
+                },
+            ),
+        },
     )
     @action(detail=False, methods=["post"],
             parser_classes=[MultiPartParser],
