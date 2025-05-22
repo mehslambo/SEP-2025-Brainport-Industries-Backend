@@ -8,7 +8,7 @@ from basyx.aas.adapter.json import read_aas_json_file_into
 from basyx.aas.model import DictObjectStore, Property, MultiLanguageProperty, SubmodelElementCollection, \
     SubmodelElementList
 from aas_test_engines.file import *
-from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError
 
 from core.models import Product, Company, Emission, LifecycleStage, TransportEmission, UserEnergyEmission, \
     ProductionEnergyEmission, MaterialEmission, EmissionOverrideFactor
@@ -179,7 +179,7 @@ def validate_aas_aasx(file:BytesIO, silent:bool=False) -> bool:
     result = check_aasx_file(file)  # I KNOW THIS IS A TYPING ISSUE, BUT USING TEXTIO CRASHES THE CHECKER
     file.seek(0)
     if not silent and not result.ok():
-        raise ValidationError(f"AAS AASX file is not valid: \n"+'\n'.join(get_error_critical_messages(result)))
+        raise ValidationError({"file":f"AAS AASX file is not valid: \n"+'\n'.join(get_error_critical_messages(result))})
     return result.ok()
 
 def validate_aas_json(file:BytesIO, silent:bool=False) -> bool:
@@ -187,7 +187,7 @@ def validate_aas_json(file:BytesIO, silent:bool=False) -> bool:
     result = check_json_file(text_io)
     file.seek(0)
     if not silent and not result.ok():
-        raise ValidationError(f"AAS JSON file is not valid: \n"+'\n'.join(get_error_critical_messages(result)))
+        raise ValidationError({"file":f"AAS JSON file is not valid: \n"+'\n'.join(get_error_critical_messages(result))})
     return result.ok()
 
 def validate_aas_xml(file:BytesIO, silent:bool=False) -> bool:
@@ -195,5 +195,5 @@ def validate_aas_xml(file:BytesIO, silent:bool=False) -> bool:
     result = check_xml_file(text_io)
     file.seek(0)
     if not silent and not result.ok():
-        raise ValidationError(f"AAS XML file is not valid: \n"+'\n'.join(get_error_critical_messages(result)))
+        raise ValidationError({"file":f"AAS XML file is not valid: \n"+'\n'.join(get_error_critical_messages(result))})
     return result.ok()
