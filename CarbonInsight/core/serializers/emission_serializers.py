@@ -13,7 +13,7 @@ class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
         fields = ("id", "lifecycle_stage", "co_2_emission_factor")
 
 class TransportEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=ProductBoMLineItem.objects.all(),
@@ -26,7 +26,7 @@ class TransportEmissionSerializer(WritableNestedModelSerializer):
         fields = ("id", "distance", "weight", "reference", "override_factors", "line_items")
 
 class MaterialEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=ProductBoMLineItem.objects.all(),
@@ -39,7 +39,7 @@ class MaterialEmissionSerializer(WritableNestedModelSerializer):
         fields = ("id", "weight", "reference", "override_factors", "line_items")
 
 class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=ProductBoMLineItem.objects.all(),
@@ -52,7 +52,7 @@ class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
         fields = ("id", "energy_consumption", "reference", "override_factors", "line_items")
 
 class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=ProductBoMLineItem.objects.all(),
