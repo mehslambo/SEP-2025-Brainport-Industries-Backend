@@ -16,7 +16,9 @@ class TransportEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
-        queryset=ProductBoMLineItem.objects.all()
+        queryset=ProductBoMLineItem.objects.all(),
+        required=False,     # Not required on create/update
+        default=list        # If omitted, validated_data.get('line_items') = []
     )
 
     class Meta:
@@ -27,7 +29,9 @@ class MaterialEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
-        queryset=ProductBoMLineItem.objects.all()
+        queryset=ProductBoMLineItem.objects.all(),
+        required=False,     # Not required on create/update
+        default=list        # If omitted, validated_data.get('line_items') = []
     )
 
     class Meta:
@@ -38,7 +42,9 @@ class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
-        queryset=ProductBoMLineItem.objects.all()
+        queryset=ProductBoMLineItem.objects.all(),
+        required=False,     # Not required on create/update
+        default=list        # If omitted, validated_data.get('line_items') = []
     )
 
     class Meta:
@@ -49,7 +55,9 @@ class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
     line_items = serializers.PrimaryKeyRelatedField(
         many=True,
-        queryset=ProductBoMLineItem.objects.all()
+        queryset=ProductBoMLineItem.objects.all(),
+        required=False,     # Not required on create/update
+        default=list        # If omitted, validated_data.get('line_items') = []
     )
 
     class Meta:
