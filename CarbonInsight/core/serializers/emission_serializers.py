@@ -2,7 +2,7 @@ from drf_writable_nested import WritableNestedModelSerializer
 from rest_framework import serializers
 
 from core.models import TransportEmission, EmissionOverrideFactor, MaterialEmission, UserEnergyEmission, \
-    ProductionEnergyEmission
+    ProductionEnergyEmission, ProductBoMLineItem
 
 class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
     # allow DRF-Writable-Nested to match existing records on update
@@ -14,6 +14,10 @@ class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
 
 class TransportEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
+    line_items = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=ProductBoMLineItem.objects.all()
+    )
 
     class Meta:
         model = TransportEmission
@@ -21,6 +25,10 @@ class TransportEmissionSerializer(WritableNestedModelSerializer):
 
 class MaterialEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
+    line_items = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=ProductBoMLineItem.objects.all()
+    )
 
     class Meta:
         model = MaterialEmission
@@ -28,6 +36,10 @@ class MaterialEmissionSerializer(WritableNestedModelSerializer):
 
 class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
+    line_items = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=ProductBoMLineItem.objects.all()
+    )
 
     class Meta:
         model = UserEnergyEmission
@@ -35,6 +47,10 @@ class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
 
 class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True)
+    line_items = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=ProductBoMLineItem.objects.all()
+    )
 
     class Meta:
         model = ProductionEnergyEmission
