@@ -497,7 +497,7 @@ class ProductViewSet(
         url_path="import/tabular",
         filter_backends=[]
     )
-    def import_file(self, request, *args, **kwargs):
+    def import_tabular(self, request, *args, **kwargs):
         if 'file' not in request.FILES or len(request.FILES) != 1:
             return Response(
                 {"detail": "Please upload exactly one file under the 'file' key."},
