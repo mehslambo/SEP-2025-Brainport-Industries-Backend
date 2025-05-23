@@ -15,7 +15,7 @@ class ProductEmissionOverrideFactorSerializer(serializers.ModelSerializer):
 class ProductSerializer(WritableNestedModelSerializer):
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
     emission_total = serializers.SerializerMethodField()
-    override_factors = ProductEmissionOverrideFactorSerializer(many=True)
+    override_factors = ProductEmissionOverrideFactorSerializer(many=True, required=False)
 
     class Meta:
         model = Product

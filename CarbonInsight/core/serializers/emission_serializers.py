@@ -13,28 +13,28 @@ class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
         fields = ("id", "lifecycle_stage", "co_2_emission_factor")
 
 class TransportEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
 
     class Meta:
         model = TransportEmission
         fields = ("id", "distance", "weight", "reference", "override_factors", "line_items")
 
 class MaterialEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
 
     class Meta:
         model = MaterialEmission
         fields = ("id", "weight", "reference", "override_factors", "line_items")
 
 class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
 
     class Meta:
         model = UserEnergyEmission
         fields = ("id", "energy_consumption", "reference", "override_factors", "line_items")
 
 class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
-    override_factors = EmissionOverrideFactorSerializer(many=True)
+    override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
 
     class Meta:
         model = ProductionEnergyEmission
