@@ -4,7 +4,8 @@ from rest_framework.test import APITestCase
 from django.contrib.auth import get_user_model
 from core.models import CompanyMembership, Product, ProductBoMLineItem, \
     ProductionEnergyEmissionReference, EmissionBoMLink, ProductionEnergyEmission, UserEnergyEmissionReference, \
-    UserEnergyEmission, MaterialEmissionReference, MaterialEmissionReferenceFactor, LifecycleStage, MaterialEmission
+    UserEnergyEmission, MaterialEmissionReference, MaterialEmissionReferenceFactor, LifecycleStage, MaterialEmission, \
+    TransportEmissionReference, TransportEmissionReferenceFactor, TransportEmission
 from core.models.company import Company
 
 User = get_user_model()
@@ -180,6 +181,74 @@ class ProductAPITest(APITestCase):
         self.mat_ref_plastic_bom = MaterialEmissionReference.objects.create(
             common_name="Plastic for BOM"
         )
+        self.transport_ref_ship = TransportEmissionReference.objects.create(
+            common_name="Ship Transport (BOM Test)"
+        )
+        TransportEmissionReferenceFactor.objects.create(
+            emission_reference=self.transport_ref_ship,
+            lifecycle_stage=LifecycleStage.A4,
+            co_2_emission_factor=0.01
+        )
+
+    def test_transport_emission_linked_to_other_product_bom_item_detail(self):
+        bom_item_other = ProductBoMLineItem.objects.create(
+            parent_product=self.red_paint,
+            line_item_product=self.blue_paint,
+            quantity=1
+        )
+
+        transport_emission_other_product = TransportEmission.objects.create(
+            parent_product=self.purple_paint,
+            distance=500.0,
+            weight=100.0,
+            reference=self.transport_ref_ship,
+        )
+
+        EmissionBoMLink.objects.create(
+            emission=transport_emission_other_product,
+            line_item=bom_item_other
+        )
+
+        url = reverse(
+            "product-transport-emissions-detail",
+            args=[self.red_company.id, self.purple_paint.id, transport_emission_other_product.id]
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('line_items', response.data)
+        self.assertIsInstance(response.data['line_items'], list)
+        self.assertIn(bom_item_other.id, response.data['line_items'],
+                      f"BOM item ID {bom_item_other.id} unexpectedly not found in transport emission's line_items: {response.data['line_items']}.")
+
+    def test_transport_emission_linked_to_same_product_bom_item_detail(self):
+        bom_item = ProductBoMLineItem.objects.create(
+            parent_product=self.product_for_emission_linking_parent,
+            line_item_product=self.product_for_emission_linking_child,
+            quantity=1
+        )
+
+        transport_emission = TransportEmission.objects.create(
+            parent_product=self.product_for_emission_linking_child,
+            distance=200.0,
+            weight=50.0,
+            reference=self.transport_ref_ship,
+        )
+
+        EmissionBoMLink.objects.create(
+            emission=transport_emission,
+            line_item=bom_item
+        )
+
+        url = reverse(
+            "product-transport-emissions-detail",
+            args=[self.red_company.id, self.product_for_emission_linking_child.id, transport_emission.id]
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('line_items', response.data)
+        self.assertIsInstance(response.data['line_items'], list)
+        self.assertIn(bom_item.id, response.data['line_items'],
+                      f"BOM item ID {bom_item.id} not in transport emission's line_items.")
 
     def test_material_emission_linked_to_same_product_not_in_bom(self):
         material_emission_parent = MaterialEmission.objects.create(
