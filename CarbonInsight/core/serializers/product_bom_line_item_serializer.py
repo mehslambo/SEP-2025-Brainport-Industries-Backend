@@ -7,6 +7,9 @@ from core.models import ProductBoMLineItem, ProductSharingRequestStatus, Product
     MaterialEmission, UserEnergyEmission, ProductionEnergyEmission
 from core.serializers.product_serializer import ProductSerializer
 
+from .mixins.unique_constraint_validator_mixin import UniqueConstraintValidatorMixin
+
+
 class EmissionBoMSerializer(serializers.ModelSerializer):
     type = serializers.SerializerMethodField(label="Emission type")
     url = serializers.SerializerMethodField(label="Link to detailed emission information API endpoint")
@@ -39,7 +42,7 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
         return None
 
 
-class ProductBoMLineItemSerializer(serializers.ModelSerializer):
+class ProductBoMLineItemSerializer(UniqueConstraintValidatorMixin, serializers.ModelSerializer):
     product_sharing_request_status = serializers.SerializerMethodField()
     line_item_product = ProductSerializer(read_only=True)
     emissions = EmissionBoMSerializer(many=True, read_only=True)
