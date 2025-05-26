@@ -1,5 +1,6 @@
 import re
 from django.db import IntegrityError
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 class UniqueConstraintValidatorMixin:
@@ -68,9 +69,21 @@ class UniqueConstraintValidatorMixin:
             return super().create(validated_data)
         except IntegrityError as e:
             self._handle_unique_error(e)
+        except DjangoValidationError as e:
+            # this will catch the model-level unique_together error
+            if hasattr(e, 'message_dict'):
+                raise serializers.ValidationError(e.message_dict)
+            else:
+                raise serializers.ValidationError({'non_field_errors': e.messages})
 
     def update(self, instance, validated_data):
         try:
             return super().update(instance, validated_data)
         except IntegrityError as e:
             self._handle_unique_error(e)
+        except DjangoValidationError as e:
+            # this will catch the model-level unique_together error
+            if hasattr(e, 'message_dict'):
+                raise serializers.ValidationError(e.message_dict)
+            else:
+                raise serializers.ValidationError({'non_field_errors': e.messages})
