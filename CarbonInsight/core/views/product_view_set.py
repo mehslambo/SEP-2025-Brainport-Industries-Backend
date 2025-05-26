@@ -29,6 +29,8 @@ from core.serializers.product_sharing_request_serializer import ProductSharingRe
 from core.services.ai_service import generate_ai_response
 from core.views.mixins.company_mixin import CompanyMixin
 
+from core.importers.aas import validate_aas_aasx, validate_aas_json, validate_aas_xml
+
 
 @extend_schema(
     parameters=[
@@ -178,6 +180,7 @@ class ProductViewSet(
     def export_aas_aasx(self, request, *args, **kwargs):
         product = self.get_object()
         file = product.export_to_aas_aasx()
+        validate_aas_aasx(file)
         return FileResponse(
             file,
             as_attachment=True,
@@ -203,6 +206,7 @@ class ProductViewSet(
     def export_aas_xml(self, request, *args, **kwargs):
         product = self.get_object()
         file = product.export_to_aas_xml()
+        validate_aas_xml(file)
         return FileResponse(
             file,
             as_attachment=True,
@@ -228,6 +232,7 @@ class ProductViewSet(
     def export_aas_json(self, request, *args, **kwargs) -> FileResponse:
         product = self.get_object()
         file = product.export_to_aas_json()
+        validate_aas_json(file)
         return FileResponse(
             file,
             as_attachment=True,
