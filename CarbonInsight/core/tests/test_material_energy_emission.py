@@ -26,7 +26,7 @@ class MaterialEmissionAPITests(APITestCase):
         MaterialEmissionReferenceFactor.objects.create(
             emission_reference=self.mat_ref_steel,
             lifecycle_stage=LifecycleStage.A1A3,
-            co_2_emission_factor=1.9
+            co_2_emission_factor_biogenic=1.9
         )
 
         self.existing_mat_emission_red_product = MaterialEmission.objects.create(

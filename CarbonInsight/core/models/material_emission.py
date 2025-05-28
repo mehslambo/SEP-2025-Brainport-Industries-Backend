@@ -74,7 +74,7 @@ class MaterialEmissionReference(models.Model):
         )
         # Go through all factors and add them to the root
         for factor in self.reference_factors.all():
-            root.emissions_subtotal[LifecycleStage(factor.lifecycle_stage)] = factor.co_2_emission_factor
+            root.emissions_subtotal[LifecycleStage(factor.lifecycle_stage)] = factor.co_2_emission_factor_biogenic
         root.mentions.append(EmissionTraceMention(
             mention_class = EmissionTraceMentionClass.INFORMATION,
             message = "Estimated values"
@@ -96,7 +96,7 @@ class MaterialEmissionReferenceFactor(models.Model):
         choices=LifecycleStage.choices,
         default=LifecycleStage.OTHER,
     )
-    co_2_emission_factor = models.FloatField()
+    co_2_emission_factor_biogenic = models.FloatField()
 
     class Meta:
         verbose_name = "Material emission reference factor"

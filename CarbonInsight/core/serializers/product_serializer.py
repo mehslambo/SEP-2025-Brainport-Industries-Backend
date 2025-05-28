@@ -13,7 +13,7 @@ class ProductEmissionOverrideFactorSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductEmissionOverrideFactor
-        fields = ("id", "lifecycle_stage", "co_2_emission_factor")
+        fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic")
 
 class ProductSerializer(UniqueConstraintValidatorMixin, WritableNestedModelSerializer):
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)

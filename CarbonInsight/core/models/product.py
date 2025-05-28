@@ -154,7 +154,7 @@ class Product(models.Model):
                 message="Emission factors are overridden by user-provided values"
             ))
             for factor in self.override_factors.all():
-                root.emissions_subtotal[LifecycleStage(factor.lifecycle_stage)] = factor.co_2_emission_factor
+                root.emissions_subtotal[LifecycleStage(factor.lifecycle_stage)] = factor.co_2_emission_factor_biogenic
 
         return root
     get_emission_trace.short_description = "Emissions trace"
@@ -186,4 +186,4 @@ class ProductEmissionOverrideFactor(models.Model):
         choices=LifecycleStage.choices,
         default=LifecycleStage.OTHER,
     )
-    co_2_emission_factor = models.FloatField()
+    co_2_emission_factor_biogenic = models.FloatField()

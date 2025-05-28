@@ -6,7 +6,7 @@ from core.models import MaterialEmissionReference, MaterialEmissionReferenceFact
 
 class MaterialEmissionReferenceFactorInline(admin.TabularInline):
     model = MaterialEmissionReferenceFactor
-    fields = ("lifecycle_stage", "co_2_emission_factor")
+    fields = ("lifecycle_stage", "co_2_emission_factor_biogenic")
     extra = 0
 
 @admin.register(MaterialEmissionReference)

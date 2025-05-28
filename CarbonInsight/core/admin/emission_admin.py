@@ -8,7 +8,7 @@ from core.models import Emission, MaterialEmission, ProductionEnergyEmission, Tr
 
 class EmissionOverrideFactorInline(admin.TabularInline):
     model = EmissionOverrideFactor
-    fields = ("lifecycle_stage", "co_2_emission_factor")
+    fields = ("lifecycle_stage", "co_2_emission_factor_biogenic")
     extra = 0
 
 class EmissionBoMLinkAdminInline(admin.TabularInline):

@@ -13,7 +13,7 @@ class TransportEmissionReferenceSerializer(serializers.ModelSerializer):
 
     def get_emission_factors(self, obj: TransportEmissionReference) -> dict[LifecycleStage, float]:
         return {
-            factor.lifecycle_stage: factor.co_2_emission_factor
+            factor.lifecycle_stage: factor.co_2_emission_factor_biogenic
             for factor in obj.reference_factors.all()
         }
 
@@ -26,7 +26,7 @@ class UserEnergyEmissionReferenceSerializer(serializers.ModelSerializer):
 
     def get_emission_factors(self, obj: UserEnergyEmissionReference) -> dict[LifecycleStage, float]:
         return {
-            factor.lifecycle_stage: factor.co_2_emission_factor
+            factor.lifecycle_stage: factor.co_2_emission_factor_biogenic
             for factor in obj.reference_factors.all()
         }
 
@@ -39,7 +39,7 @@ class ProductionEnergyEmissionReferenceSerializer(serializers.ModelSerializer):
 
     def get_emission_factors(self, obj: ProductionEnergyEmissionReference) -> dict[LifecycleStage, float]:
         return {
-            factor.lifecycle_stage: factor.co_2_emission_factor
+            factor.lifecycle_stage: factor.co_2_emission_factor_biogenic
             for factor in obj.reference_factors.all()
         }
 
@@ -52,6 +52,6 @@ class MaterialEmissionReferenceSerializer(serializers.ModelSerializer):
 
     def get_emission_factors(self, obj: MaterialEmissionReference) -> dict[LifecycleStage, float]:
         return {
-            factor.lifecycle_stage: factor.co_2_emission_factor
+            factor.lifecycle_stage: factor.co_2_emission_factor_biogenic
             for factor in obj.reference_factors.all()
         }

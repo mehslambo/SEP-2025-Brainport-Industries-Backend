@@ -8,7 +8,7 @@ from core.models.product import ProductEmissionOverrideFactor
 
 class ProductEmissionOverrideFactorInline(admin.TabularInline):
     model = ProductEmissionOverrideFactor
-    fields = ("lifecycle_stage", "co_2_emission_factor")
+    fields = ("lifecycle_stage", "co_2_emission_factor_biogenic")
     extra = 0
 
 class ProductBoMLineItemInline(admin.TabularInline):
