@@ -198,7 +198,7 @@ class EmissionTraceTestCase(APITestCase):
             emission_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor_biogenic
         self.assertEqual(len(emission_subtotal), len(trace.emissions_subtotal))
         for lifecycle_stage in emission_subtotal:
-            self.assertEqual(emission_subtotal[lifecycle_stage], trace.emissions_subtotal[lifecycle_stage])
+            self.assertEqual(emission_subtotal[lifecycle_stage].biogenic, trace.emissions_subtotal[lifecycle_stage])
 
     def _check_emission_trace(
             self,
@@ -237,7 +237,7 @@ class EmissionTraceTestCase(APITestCase):
 
         self.assertEqual(len(emission_subtotal_overriden), len(trace.emissions_subtotal))
         for lifecycle_stage in emission_subtotal_overriden:
-            self.assertEqual(emission_subtotal_overriden[lifecycle_stage],
+            self.assertEqual(emission_subtotal_overriden[lifecycle_stage].biogenic,
                              trace.emissions_subtotal[lifecycle_stage])
 
         self.assertEqual(
@@ -273,14 +273,14 @@ class EmissionTraceTestCase(APITestCase):
             self.assertEqual(emission_subtotal_by_weight[lifecycle_stage],
                              trace.emissions_subtotal[lifecycle_stage])
 
-    def test_materia_emission_reference_get_emission_trace(self):
+    def test_material_emission_reference_get_emission_trace(self):
         reference = self.silicon_material
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = reference.get_emission_trace()
         self._check_emission_reference_trace(returned_trace, reference)
 
 
-    def test_materia_emission_get_emission_trace(self):
+    def test_material_emission_get_emission_trace(self):
         emission = self.processor_material_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
@@ -290,7 +290,7 @@ class EmissionTraceTestCase(APITestCase):
             self.assertEqual(emission.weight, child.quantity)
         self._check_emission_trace(returned_trace)
 
-    def test_materia_emission_get_emission_trace_override(self):
+    def test_material_emission_get_emission_trace_override(self):
         emission = self.fake_material_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
