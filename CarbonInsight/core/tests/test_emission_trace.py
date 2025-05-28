@@ -126,44 +126,44 @@ class EmissionTraceTestCase(APITestCase):
         EmissionOverrideFactor.objects.create(
             emission=self.arm_processor_assembly_emission,
             lifecycle_stage=LifecycleStage.A5,
-            co_2_emission_factor=3000,
+            co_2_emission_factor_biogenic=3000,
         )
         EmissionOverrideFactor.objects.create(
             emission=self.arm_processor_transport,
             lifecycle_stage=LifecycleStage.A3,
-            co_2_emission_factor=3000,
+            co_2_emission_factor_biogenic=3000,
         )
         ProductEmissionOverrideFactor.objects.create(
             emission=self.pins,
             lifecycle_stage=LifecycleStage.A1,
-            co_2_emission_factor=300,
+            co_2_emission_factor_biogenic=300,
         )
 
         #Overrides for fake_product
         EmissionOverrideFactor.objects.create(
             emission=self.fake_material_emission,
             lifecycle_stage=LifecycleStage.A1,
-            co_2_emission_factor=9999
+            co_2_emission_factor_biogenic=9999
         )
         EmissionOverrideFactor.objects.create(
             emission=self.fake_transport_emission,
             lifecycle_stage=LifecycleStage.A3,
-            co_2_emission_factor=69
+            co_2_emission_factor_biogenic=69
         )
         EmissionOverrideFactor.objects.create(
             emission=self.fake_production_energy_emission,
             lifecycle_stage=LifecycleStage.A3,
-            co_2_emission_factor=420
+            co_2_emission_factor_biogenic=420
         )
         EmissionOverrideFactor.objects.create(
             emission=self.fake_production_energy_emission,
             lifecycle_stage=LifecycleStage.A4,
-            co_2_emission_factor=420
+            co_2_emission_factor_biogenic=420
         )
         EmissionOverrideFactor.objects.create(
             emission=self.fake_user_energy_emission,
             lifecycle_stage=LifecycleStage.A5,
-            co_2_emission_factor=21
+            co_2_emission_factor_biogenic=21
         )
 
         # Add additional product sharing requests
@@ -195,10 +195,10 @@ class EmissionTraceTestCase(APITestCase):
         """
         emission_subtotal = {}
         for factor in reference.reference_factors.all():
-            emission_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor
+            emission_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor_biogenic
         self.assertEqual(len(emission_subtotal), len(trace.emissions_subtotal))
         for lifecycle_stage in emission_subtotal:
-            self.assertEqual(emission_subtotal[lifecycle_stage], trace.emissions_subtotal[lifecycle_stage])
+            self.assertEqual(emission_subtotal[lifecycle_stage], trace.emissions_subtotal[lifecycle_stage].biogenic)
 
     def _check_emission_trace(
             self,
@@ -231,14 +231,14 @@ class EmissionTraceTestCase(APITestCase):
             if override.lifecycle_stage in emission_subtotal_overriden:
                 emission_subtotal_overriden[override.lifecycle_stage] = (
                         emission_subtotal_overriden[override.lifecycle_stage]+
-                        override.co_2_emission_factor)
+                        override.co_2_emission_factor_biogenic)
             else:
-                emission_subtotal_overriden[override.lifecycle_stage] = override.co_2_emission_factor
+                emission_subtotal_overriden[override.lifecycle_stage] = override.co_2_emission_factor_biogenic
 
         self.assertEqual(len(emission_subtotal_overriden), len(trace.emissions_subtotal))
         for lifecycle_stage in emission_subtotal_overriden:
             self.assertEqual(emission_subtotal_overriden[lifecycle_stage],
-                             trace.emissions_subtotal[lifecycle_stage])
+                             trace.emissions_subtotal[lifecycle_stage].biogenic)
 
         self.assertEqual(
             trace.mentions[0].mention_class,
@@ -273,14 +273,14 @@ class EmissionTraceTestCase(APITestCase):
             self.assertEqual(emission_subtotal_by_weight[lifecycle_stage],
                              trace.emissions_subtotal[lifecycle_stage])
 
-    def test_materia_emission_reference_get_emission_trace(self):
+    def test_material_emission_reference_get_emission_trace(self):
         reference = self.silicon_material
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = reference.get_emission_trace()
         self._check_emission_reference_trace(returned_trace, reference)
 
 
-    def test_materia_emission_get_emission_trace(self):
+    def test_material_emission_get_emission_trace(self):
         emission = self.processor_material_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()
@@ -290,7 +290,7 @@ class EmissionTraceTestCase(APITestCase):
             self.assertEqual(emission.weight, child.quantity)
         self._check_emission_trace(returned_trace)
 
-    def test_materia_emission_get_emission_trace_override(self):
+    def test_material_emission_get_emission_trace_override(self):
         emission = self.fake_material_emission
         # Call for .get_emission_trace and check if the returned trace's item is correct
         returned_trace = emission.get_emission_trace()

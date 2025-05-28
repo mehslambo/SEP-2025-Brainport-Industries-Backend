@@ -26,7 +26,7 @@ class ProductionEnergyEmissionAPITests(APITestCase):
         ProductionEnergyEmissionReferenceFactor.objects.create(
             emission_reference=self.prod_ref_electricity,
             lifecycle_stage=LifecycleStage.A1A3,
-            co_2_emission_factor=0.15
+            co_2_emission_factor_biogenic=0.15
         )
 
         self.existing_prod_emission_red_product = ProductionEnergyEmission.objects.create(
