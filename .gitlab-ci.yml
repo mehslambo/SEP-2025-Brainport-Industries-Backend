@@ -29,7 +29,7 @@ django_tests:
     # Run migrations
     - python manage.py migrate --noinput
     # Run tests with xml output
-    - coverage run --source='.' manage.py test --verbosity=2 --testrunner="xmlrunner.extra.djangotestrunner.XMLTestRunner"
+    - coverage run --source='.' manage.py test --verbosity=2 --testrunner="xmlrunner.extra.djangotestrunner.XMLTestRunner" --parallel 4
     # Dump coverage report
     - coverage xml -o coverage/cobertura-coverage.xml
     - coverage html -d coverage/htmlcov
