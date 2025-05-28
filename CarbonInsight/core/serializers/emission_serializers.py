@@ -10,7 +10,7 @@ class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = EmissionOverrideFactor
-        fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic")
+        fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
 class TransportEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
