@@ -1,3 +1,5 @@
+from typing import Optional
+
 from drf_writable_nested import WritableNestedModelSerializer
 from rest_framework import serializers
 from core.models import Product
@@ -26,11 +28,17 @@ class ProductSerializer(UniqueConstraintValidatorMixin, WritableNestedModelSeria
         model = Product
         fields = "__all__"
 
-    def get_emission_total(self, obj: Product) -> float:
+    def get_emission_total(self, obj: Product) -> Optional[float]:
+        if not obj.supplier.user_is_member(self.context['request'].user):
+            return None
         return obj.get_emission_trace().total
 
-    def get_emission_total_non_biogenic(self, obj: Product) -> float:
+    def get_emission_total_non_biogenic(self, obj: Product) -> Optional[float]:
+        if not obj.supplier.user_is_member(self.context['request'].user):
+            return None
         return obj.get_emission_trace().total_non_biogenic
 
-    def get_emission_total_biogenic(self, obj: Product) -> float:
+    def get_emission_total_biogenic(self, obj: Product) -> Optional[float]:
+        if not obj.supplier.user_is_member(self.context['request'].user):
+            return None
         return obj.get_emission_trace().total_biogenic
