@@ -1,11 +1,17 @@
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
+
 from core.models import Company
 
-from .mixins.unique_constraint_validator_mixin import UniqueConstraintValidatorMixin
-from .user_serializer import UserSerializer
 
+class CompanySerializer(serializers.ModelSerializer):
+    vat_number = serializers.CharField(
+        validators=[UniqueValidator(queryset=Company.objects.all())]
+    )
+    business_registration_number = serializers.CharField(
+        validators=[UniqueValidator(queryset=Company.objects.all())]
+    )
 
-class CompanySerializer(UniqueConstraintValidatorMixin, serializers.ModelSerializer):
     class Meta:
         model = Company
         fields = ("id", "name", "vat_number", "business_registration_number")

@@ -7,9 +7,6 @@ from core.models import ProductBoMLineItem, ProductSharingRequestStatus, Product
     MaterialEmission, UserEnergyEmission, ProductionEnergyEmission
 from core.serializers.product_serializer import ProductSerializer
 
-from .mixins.unique_constraint_validator_mixin import UniqueConstraintValidatorMixin
-
-
 class EmissionBoMSerializer(serializers.ModelSerializer):
     type = serializers.SerializerMethodField(label="Emission type")
     url = serializers.SerializerMethodField(label="Link to detailed emission information API endpoint")
@@ -42,7 +39,7 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
         return None
 
 
-class ProductBoMLineItemSerializer(UniqueConstraintValidatorMixin, serializers.ModelSerializer):
+class ProductBoMLineItemSerializer(serializers.ModelSerializer):
     product_sharing_request_status = serializers.SerializerMethodField()
     line_item_product = ProductSerializer(read_only=True)
     emissions = EmissionBoMSerializer(many=True, read_only=True)
@@ -57,6 +54,20 @@ class ProductBoMLineItemSerializer(UniqueConstraintValidatorMixin, serializers.M
         model = ProductBoMLineItem
         fields = ("id", "quantity", "line_item_product", "line_item_product_id", "parent_product", "product_sharing_request_status", "emissions")
         read_only_fields = ("parent_product", "line_item_product")
+        validators = [
+            serializers.UniqueTogetherValidator(
+                queryset=ProductBoMLineItem.objects.all(),
+                fields=["parent_product", "line_item_product"],
+                message="A BoM line item with this product already exists in the parent product's BoM."
+            )
+        ]
 
     def get_product_sharing_request_status(self, obj:ProductBoMLineItem) -> ProductSharingRequestStatus:
         return obj.product_sharing_request_status
+
+    def to_internal_value(self, data):
+        # first perform the normal deserialization
+        validated = super().to_internal_value(data)
+        # now inject product from the URL
+        validated["parent_product"] = self.context["view"].get_parent_product()
+        return validated
