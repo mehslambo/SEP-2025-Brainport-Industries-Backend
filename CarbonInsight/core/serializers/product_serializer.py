@@ -25,11 +25,13 @@ class ProductSerializer(WritableNestedModelSerializer):
     class Meta:
         model = Product
         fields = "__all__"
-        UniqueTogetherValidator(
-            queryset=Product.objects.all(),
-            fields=["supplier", "name", "manufacturer_name", "sku"],
-            message="A product with this supplier, name, manufacturer and SKU already exists."
-        )
+        validators = [
+            UniqueTogetherValidator(
+                queryset=Product.objects.all(),
+                fields=["supplier", "name", "manufacturer_name", "sku"],
+                message="A product with this supplier, name, manufacturer and SKU already exists."
+            )
+        ]
 
     def get_emission_total(self, obj: Product) -> Optional[float]:
         if not obj.supplier.user_is_member(self.context['request'].user):
@@ -45,3 +47,10 @@ class ProductSerializer(WritableNestedModelSerializer):
         if not obj.supplier.user_is_member(self.context['request'].user):
             return None
         return obj.get_emission_trace().total_biogenic
+
+    def to_internal_value(self, data):
+        # first perform the normal deserialization
+        validated = super().to_internal_value(data)
+        # now inject supplier from the URL
+        validated["supplier"] = self.context["view"].get_parent_company()
+        return validated
