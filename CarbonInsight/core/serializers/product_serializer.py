@@ -6,8 +6,6 @@ from core.models import Product
 from core.models.product import ProductEmissionOverrideFactor
 from rest_framework.validators import UniqueTogetherValidator
 
-from .mixins.unique_constraint_validator_mixin import UniqueConstraintValidatorMixin
-
 
 class ProductEmissionOverrideFactorSerializer(serializers.ModelSerializer):
     # allow DRF-Writable-Nested to match existing records on update
@@ -17,7 +15,7 @@ class ProductEmissionOverrideFactorSerializer(serializers.ModelSerializer):
         model = ProductEmissionOverrideFactor
         fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
-class ProductSerializer(UniqueConstraintValidatorMixin, WritableNestedModelSerializer):
+class ProductSerializer(WritableNestedModelSerializer):
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
     emission_total = serializers.SerializerMethodField()
     emission_total_non_biogenic = serializers.SerializerMethodField()
@@ -27,6 +25,11 @@ class ProductSerializer(UniqueConstraintValidatorMixin, WritableNestedModelSeria
     class Meta:
         model = Product
         fields = "__all__"
+        UniqueTogetherValidator(
+            queryset=Product.objects.all(),
+            fields=["supplier", "name", "manufacturer_name", "sku"],
+            message="A product with this supplier, name, manufacturer and SKU already exists."
+        )
 
     def get_emission_total(self, obj: Product) -> Optional[float]:
         if not obj.supplier.user_is_member(self.context['request'].user):
