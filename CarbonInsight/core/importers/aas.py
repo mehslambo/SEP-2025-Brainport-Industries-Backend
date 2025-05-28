@@ -119,8 +119,8 @@ def aas_to_emissions(objects: DictObjectStore) -> Tuple[Iterable[Emission], Iter
             emission_override_factor = EmissionOverrideFactor()
             emission_override_factor.emission = emission
             emission_override_factor.lifecycle_stage = lifecycle_stage
-            emission_override_factor.co_2_emission_factor_biogenic = pcf_co_2_eq / len(life_cycle_phases)
-            emission_override_factor.co_2_emission_factor_non_biogenic = 0
+            emission_override_factor.co_2_emission_factor_biogenic = 0
+            emission_override_factor.co_2_emission_factor_non_biogenic = pcf_co_2_eq / len(life_cycle_phases)
             emission_override_factors.append(emission_override_factor)
         emissions.append(emission)
 
