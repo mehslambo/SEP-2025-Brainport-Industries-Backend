@@ -3,6 +3,9 @@ from rest_framework import serializers
 
 from core.models import TransportEmission, EmissionOverrideFactor, MaterialEmission, UserEnergyEmission, \
     ProductionEnergyEmission, ProductBoMLineItem
+from core.serializers.reference_serializers import ProductionEnergyEmissionReferenceSerializer, \
+    TransportEmissionReferenceSerializer, UserEnergyEmissionReferenceSerializer, MaterialEmissionReferenceSerializer
+
 
 class EmissionOverrideFactorSerializer(serializers.ModelSerializer):
     # allow DRF-Writable-Nested to match existing records on update
@@ -20,6 +23,7 @@ class TransportEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
+    reference = TransportEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = TransportEmission
@@ -33,6 +37,7 @@ class MaterialEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
+    reference = MaterialEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = MaterialEmission
@@ -46,6 +51,7 @@ class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
+    reference = UserEnergyEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = UserEnergyEmission
@@ -59,6 +65,7 @@ class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
+    reference = ProductionEnergyEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = ProductionEnergyEmission
