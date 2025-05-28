@@ -69,7 +69,7 @@ class ProductAPITest(APITestCase):
         TransportEmissionReferenceFactor.objects.create(
             emission_reference=self.transport_ref_ship,
             lifecycle_stage=LifecycleStage.A4,
-            co_2_emission_factor=0.01
+            co_2_emission_factor_biogenic=0.01
         )
 
     def test_transport_emission_linked_to_other_product_bom_item_detail(self):

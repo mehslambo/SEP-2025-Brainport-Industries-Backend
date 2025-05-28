@@ -13,11 +13,13 @@ class ProductEmissionOverrideFactorSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductEmissionOverrideFactor
-        fields = ("id", "lifecycle_stage", "co_2_emission_factor")
+        fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
 class ProductSerializer(UniqueConstraintValidatorMixin, WritableNestedModelSerializer):
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
     emission_total = serializers.SerializerMethodField()
+    emission_total_non_biogenic = serializers.SerializerMethodField()
+    emission_total_biogenic = serializers.SerializerMethodField()
     override_factors = ProductEmissionOverrideFactorSerializer(many=True, required=False)
 
     class Meta:
@@ -26,3 +28,9 @@ class ProductSerializer(UniqueConstraintValidatorMixin, WritableNestedModelSeria
 
     def get_emission_total(self, obj: Product) -> float:
         return obj.get_emission_trace().total
+
+    def get_emission_total_non_biogenic(self, obj: Product) -> float:
+        return obj.get_emission_trace().total_non_biogenic
+
+    def get_emission_total_biogenic(self, obj: Product) -> float:
+        return obj.get_emission_trace().total_biogenic

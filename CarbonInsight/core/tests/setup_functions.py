@@ -240,18 +240,18 @@ def tech_companies_setup(self):
     MaterialEmissionReferenceFactor.objects.create(
         emission_reference=self.glass_material,
         lifecycle_stage=LifecycleStage.A1,
-        co_2_emission_factor=0.5,
+        co_2_emission_factor_biogenic=0.5,
     )
     self.silicon_material = MaterialEmissionReference.objects.create(common_name="Silicon")
     MaterialEmissionReferenceFactor.objects.create(
         emission_reference=self.silicon_material,
         lifecycle_stage=LifecycleStage.A2,
-        co_2_emission_factor=0.3,
+        co_2_emission_factor_biogenic=0.3,
     )
     MaterialEmissionReferenceFactor.objects.create(
         emission_reference=self.silicon_material,
         lifecycle_stage=LifecycleStage.A1,
-        co_2_emission_factor=0.2,
+        co_2_emission_factor_biogenic=0.2,
     )
 
     # Add transport emission references
@@ -259,19 +259,19 @@ def tech_companies_setup(self):
     TransportEmissionReferenceFactor.objects.create(
         emission_reference=self.transport_air,
         lifecycle_stage=LifecycleStage.A3,
-        co_2_emission_factor=0.2,
+        co_2_emission_factor_biogenic=0.2,
     )
     TransportEmissionReferenceFactor.objects.create(
         emission_reference=self.transport_air,
         lifecycle_stage=LifecycleStage.A4,
-        co_2_emission_factor=0.3,
+        co_2_emission_factor_biogenic=0.3,
     )
 
     self.transport_road = TransportEmissionReference.objects.create(common_name="Road transport")
     TransportEmissionReferenceFactor.objects.create(
         emission_reference=self.transport_road,
         lifecycle_stage=LifecycleStage.A3,
-        co_2_emission_factor=0.05,
+        co_2_emission_factor_biogenic=0.05,
     )
 
     # Add production energy emission references
@@ -279,7 +279,7 @@ def tech_companies_setup(self):
     ProductionEnergyEmissionReferenceFactor.objects.create(
         emission_reference=self.assembly_line_reference,
         lifecycle_stage=LifecycleStage.A3,
-        co_2_emission_factor=0.4,
+        co_2_emission_factor_biogenic=0.4,
     )
 
     # Add user energy emission references
@@ -287,13 +287,13 @@ def tech_companies_setup(self):
     UserEnergyEmissionReferenceFactor.objects.create(
         emission_reference=self.charging_phone,
         lifecycle_stage=LifecycleStage.A5,
-        co_2_emission_factor=0.2,
+        co_2_emission_factor_biogenic=0.2,
     )
     self.update_processor = UserEnergyEmissionReference.objects.create(common_name="Update processor")
     UserEnergyEmissionReferenceFactor.objects.create(
         emission_reference=self.update_processor,
         lifecycle_stage=LifecycleStage.A5,
-        co_2_emission_factor=0.2,
+        co_2_emission_factor_biogenic=0.2,
     )
 
     # Add products to companies
@@ -446,14 +446,14 @@ def tech_companies_setup(self):
     self.iphone_iphone_line_processor_transport_override = EmissionOverrideFactor.objects.create(
         emission=self.iphone_line_processor_transport,
         lifecycle_stage=LifecycleStage.A3,
-        co_2_emission_factor=69
+        co_2_emission_factor_biogenic=69
     )
 
     # Add product emission override factors
     ProductEmissionOverrideFactor.objects.create(
         emission=self.display,
         lifecycle_stage=LifecycleStage.A1,
-        co_2_emission_factor=300,
+        co_2_emission_factor_biogenic=300,
     )
 
     # Add product sharing requests

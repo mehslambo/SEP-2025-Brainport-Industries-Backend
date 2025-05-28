@@ -40,7 +40,7 @@ class UserEnergyEmissionAPITests(APITestCase):
         UserEnergyEmissionReferenceFactor.objects.create(
             emission_reference=self.user_ref_grid_electricity,
             lifecycle_stage=LifecycleStage.B1,
-            co_2_emission_factor=0.25
+            co_2_emission_factor_biogenic=0.25
         )
 
         self.user_ref_solar_energy = UserEnergyEmissionReference.objects.create(
@@ -49,7 +49,7 @@ class UserEnergyEmissionAPITests(APITestCase):
         UserEnergyEmissionReferenceFactor.objects.create(
             emission_reference=self.user_ref_solar_energy,
             lifecycle_stage=LifecycleStage.B1,
-            co_2_emission_factor=0.04
+            co_2_emission_factor_biogenic=0.04
         )
 
         self.existing_user_emission_red_product = UserEnergyEmission.objects.create(
@@ -58,7 +58,7 @@ class UserEnergyEmissionAPITests(APITestCase):
             reference=self.user_ref_grid_electricity,
         )
         self.existing_user_emission_red_product.override_factors.create(
-            lifecycle_stage=LifecycleStage.B1, co_2_emission_factor=0.20
+            lifecycle_stage=LifecycleStage.B1, co_2_emission_factor_biogenic=0.20
         )
 
         self.existing_user_emission_green_product = UserEnergyEmission.objects.create(
@@ -89,7 +89,7 @@ class UserEnergyEmissionAPITests(APITestCase):
         data = {
             "energy_consumption": 75.0,
             "reference": self.user_ref_grid_electricity.id,
-            "override_factors": [{"lifecycle_stage": LifecycleStage.OTHER, "co_2_emission_factor": 0.01}]
+            "override_factors": [{"lifecycle_stage": LifecycleStage.OTHER, "co_2_emission_factor_biogenic": 0.01}]
         }
         response = self.client.post(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -156,7 +156,7 @@ class UserEnergyEmissionAPITests(APITestCase):
         data = {
             "energy_consumption": 120.0,
             "reference": self.user_ref_solar_energy.id,
-            "override_factors": [{"lifecycle_stage": LifecycleStage.A1A3, "co_2_emission_factor": 0.02}]
+            "override_factors": [{"lifecycle_stage": LifecycleStage.A1A3, "co_2_emission_factor_biogenic": 0.02}]
         }
         response = self.client.put(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -234,7 +234,7 @@ class UserEnergyEmissionAPITests(APITestCase):
         )
         data = {
             "energy_consumption": 110.0,
-            "override_factors": [{"lifecycle_stage": LifecycleStage.A2, "co_2_emission_factor": 0.005}]
+            "override_factors": [{"lifecycle_stage": LifecycleStage.A2, "co_2_emission_factor_biogenic": 0.005}]
         }
         response = self.client.patch(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)

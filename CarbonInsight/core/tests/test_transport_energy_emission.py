@@ -25,7 +25,7 @@ class TransportEmissionAPITests(APITestCase):
         TransportEmissionReferenceFactor.objects.create(
             emission_reference=self.transport_ref_truck,
             lifecycle_stage="A1A3",
-            co_2_emission_factor=0.1
+            co_2_emission_factor_biogenic=0.1
         )
 
         self.existing_transport_emission_red_product = TransportEmission.objects.create(
