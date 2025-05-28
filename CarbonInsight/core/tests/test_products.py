@@ -400,3 +400,23 @@ class ProductAPITest(APITestCase):
         response = self.client.delete(url)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(Product.objects.filter(name="Secret Plan Blue").exists())
+
+    def test_products_create_product_own_company_duplicate_product(self):
+        url = reverse("product-list", kwargs={"company_pk": self.red_company.id})
+
+        response = self.client.post(url,
+                                    data={"name": "Red paint",
+                                          "description": "Red paint",
+                                          "manufacturer_name": "Red company",
+                                          "manufacturer_country": "NL",
+                                            "manufacturer_city": "Eindhoven",
+                                            "manufacturer_street": "De Zaale",
+                                            "manufacturer_zip_code": "5612AZ",
+                                            "year_of_construction": 2025,
+                                            "family": "Paint",
+                                          "sku":"12345678999",
+                                          "is_public": True
+                                          })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Product.objects.filter(name="Red paint").count(), 1)

@@ -214,3 +214,14 @@ class CompanyAPITests(APITestCase):
         self.assertIn("Red company BV", company_list)
         self.assertIn("Green company BV", company_list)
         self.assertNotIn("Blue company BV", company_list)
+
+    def test_create_company_authenticated_duplicate_company(self):
+        url = reverse("company-list")
+        data = {
+            "name": "Red company BV",
+            "vat_number": "VATRED",
+            "business_registration_number": "NL123456"
+        }
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Company.objects.count(), 2)
