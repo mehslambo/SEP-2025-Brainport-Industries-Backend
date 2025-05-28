@@ -24,17 +24,11 @@ class TransportEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
-    reference = TransportEmissionReferenceSerializer(read_only=True)
-    # write-only id for creates/updates
-    reference_id = serializers.PrimaryKeyRelatedField(
-        queryset=TransportEmissionReference.objects.all(),
-        source='reference',
-        write_only=True
-    )
+    reference_details = TransportEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = TransportEmission
-        fields = ("id", "distance", "weight", "reference", "reference_id", "override_factors", "line_items")
+        fields = ("id", "distance", "weight", "reference", "reference_details", "override_factors", "line_items")
 
 class MaterialEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
@@ -44,17 +38,11 @@ class MaterialEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
-    reference = MaterialEmissionReferenceSerializer(read_only=True)
-    # write-only id for creates/updates
-    reference_id = serializers.PrimaryKeyRelatedField(
-        queryset=MaterialEmissionReference.objects.all(),
-        source='reference',
-        write_only=True
-    )
+    reference_details = MaterialEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = MaterialEmission
-        fields = ("id", "weight", "reference", "reference_id", "override_factors", "line_items")
+        fields = ("id", "weight", "reference", "reference_details", "override_factors", "line_items")
 
 class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
@@ -64,17 +52,11 @@ class UserEnergyEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
-    reference = UserEnergyEmissionReferenceSerializer(read_only=True)
-    # write-only id for creates/updates
-    reference_id = serializers.PrimaryKeyRelatedField(
-        queryset=UserEnergyEmissionReference.objects.all(),
-        source='reference',
-        write_only=True
-    )
+    reference_details = UserEnergyEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = UserEnergyEmission
-        fields = ("id", "energy_consumption", "reference", "reference_id", "override_factors", "line_items")
+        fields = ("id", "energy_consumption", "reference", "reference_details", "override_factors", "line_items")
 
 class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
     override_factors = EmissionOverrideFactorSerializer(many=True, required=False)
@@ -84,14 +66,8 @@ class ProductionEnergyEmissionSerializer(WritableNestedModelSerializer):
         required=False,     # Not required on create/update
         default=list        # If omitted, validated_data.get('line_items') = []
     )
-    reference = ProductionEnergyEmissionReferenceSerializer(read_only=True)
-    # write-only id for creates/updates
-    reference_id = serializers.PrimaryKeyRelatedField(
-        queryset=ProductionEnergyEmissionReference.objects.all(),
-        source='reference',
-        write_only=True
-    )
+    reference_details = ProductionEnergyEmissionReferenceSerializer(read_only=True)
 
     class Meta:
         model = ProductionEnergyEmission
-        fields = ("id", "energy_consumption", "reference", "reference_id", "override_factors", "line_items")
+        fields = ("id", "energy_consumption", "reference", "reference_details", "override_factors", "line_items")
