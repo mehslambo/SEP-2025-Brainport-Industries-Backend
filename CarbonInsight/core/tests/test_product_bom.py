@@ -952,7 +952,7 @@ class ProductAPITest(APITestCase):
             quantity=1
         ).exists())
 
-    def test_create_bom_line_item_recursive_error(self):
+    def test_create_bom_line_item_recursive_self_error(self):
         url = reverse("product-bom-list", args=[self.red_company.id, self.red_paint.id])
         response = self.client.post(url, {
             "quantity": 1,
