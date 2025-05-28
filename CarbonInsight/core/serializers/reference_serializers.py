@@ -12,7 +12,7 @@ class TransportEmissionReferenceFactorSerializer(serializers.ModelSerializer):
         fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
 class TransportEmissionReferenceSerializer(serializers.ModelSerializer):
-    emission_factors = TransportEmissionReferenceFactorSerializer(many=True)
+    emission_factors = TransportEmissionReferenceFactorSerializer(many=True, source="reference_factors")
 
     class Meta:
         model = TransportEmissionReference
@@ -24,7 +24,7 @@ class UserEnergyEmissionReferenceFactorSerializer(serializers.ModelSerializer):
         fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
 class UserEnergyEmissionReferenceSerializer(serializers.ModelSerializer):
-    emission_factors = UserEnergyEmissionReferenceFactorSerializer(many=True)
+    emission_factors = UserEnergyEmissionReferenceFactorSerializer(many=True, source="reference_factors")
 
     class Meta:
         model = UserEnergyEmissionReference
@@ -36,7 +36,7 @@ class ProductionEnergyEmissionReferenceFactorSerializer(serializers.ModelSeriali
         fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
 class ProductionEnergyEmissionReferenceSerializer(serializers.ModelSerializer):
-    emission_factors = ProductionEnergyEmissionReferenceFactorSerializer(many=True)
+    emission_factors = ProductionEnergyEmissionReferenceFactorSerializer(many=True, source="reference_factors")
 
     class Meta:
         model = ProductionEnergyEmissionReference
@@ -48,7 +48,7 @@ class MaterialEmissionReferenceFactorSerializer(serializers.ModelSerializer):
         fields = ("id", "lifecycle_stage", "co_2_emission_factor_biogenic", "co_2_emission_factor_non_biogenic")
 
 class MaterialEmissionReferenceSerializer(serializers.ModelSerializer):
-    emission_factors = MaterialEmissionReferenceFactorSerializer(many=True)
+    emission_factors = MaterialEmissionReferenceFactorSerializer(many=True, source="reference_factors")
 
     class Meta:
         model = MaterialEmissionReference
