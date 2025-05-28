@@ -898,3 +898,29 @@ class ProductAPITest(APITestCase):
             parent_product=self.magenta_paint,
             quantity=1
         ).exists())
+
+    def test_create_bom_line_item_duplicate(self):
+        url = reverse("product-bom-list", args=[self.red_company.id, self.purple_paint.id])
+        response = self.client.post(url, {
+            "quantity": 1,
+            "line_item_product_id": self.red_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).exists())
+
+        response = self.client.post(url, {
+            "quantity": 1,
+            "line_item_product_id": self.red_paint.id
+        }, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(ProductBoMLineItem.objects.filter(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=1
+        ).count(),1)
