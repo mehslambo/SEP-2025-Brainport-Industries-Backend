@@ -198,7 +198,7 @@ class EmissionTraceTestCase(APITestCase):
             emission_subtotal[factor.lifecycle_stage] = factor.co_2_emission_factor_biogenic
         self.assertEqual(len(emission_subtotal), len(trace.emissions_subtotal))
         for lifecycle_stage in emission_subtotal:
-            self.assertEqual(emission_subtotal[lifecycle_stage].biogenic, trace.emissions_subtotal[lifecycle_stage])
+            self.assertEqual(emission_subtotal[lifecycle_stage], trace.emissions_subtotal[lifecycle_stage].biogenic)
 
     def _check_emission_trace(
             self,
@@ -237,8 +237,8 @@ class EmissionTraceTestCase(APITestCase):
 
         self.assertEqual(len(emission_subtotal_overriden), len(trace.emissions_subtotal))
         for lifecycle_stage in emission_subtotal_overriden:
-            self.assertEqual(emission_subtotal_overriden[lifecycle_stage].biogenic,
-                             trace.emissions_subtotal[lifecycle_stage])
+            self.assertEqual(emission_subtotal_overriden[lifecycle_stage],
+                             trace.emissions_subtotal[lifecycle_stage].biogenic)
 
         self.assertEqual(
             trace.mentions[0].mention_class,
