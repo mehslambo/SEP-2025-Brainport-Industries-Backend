@@ -71,3 +71,8 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
         # now inject product from the URL
         validated["parent_product"] = self.context["view"].get_parent_product()
         return validated
+
+    def update(self, instance, validated_data):
+        if 'line_item_product' in validated_data:
+            raise serializers.ValidationError({"line_item_product_id": "This field cannot be updated after creation."})
+        return super().update(instance, validated_data)
