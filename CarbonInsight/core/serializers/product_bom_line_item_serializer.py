@@ -53,7 +53,7 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductBoMLineItem
         fields = ("id", "quantity", "line_item_product", "line_item_product_id", "parent_product", "product_sharing_request_status", "emissions")
-        read_only_fields = ("parent_product", "line_item_product")
+        read_only_fields = ("parent_product", "line_item_product", "line_item_product_id")
         validators = [
             serializers.UniqueTogetherValidator(
                 queryset=ProductBoMLineItem.objects.all(),
