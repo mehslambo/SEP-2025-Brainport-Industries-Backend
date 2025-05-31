@@ -533,6 +533,8 @@ class ProductAPITest(APITestCase):
             parent_product=self.purple_paint,
             quantity=2
         )
+        initial_line_item_product_id = item1.line_item_product_id
+        initial_quantity = item1.quantity
 
         url = reverse("product-bom-detail", args=[
             self.red_company.id,
@@ -545,17 +547,18 @@ class ProductAPITest(APITestCase):
             "line_item_product_id": self.blue_paint.id
         }, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(ProductBoMLineItem.objects.filter(
-            line_item_product=self.blue_paint,
-            parent_product=self.purple_paint,
-            quantity=1
-        ).exists())
-        self.assertFalse(ProductBoMLineItem.objects.filter(
-            line_item_product=self.red_paint,
-            parent_product=self.purple_paint,
-            quantity=2
-        ).exists())
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('errors', response.data)
+        found_line_item_error = False
+        for error in response.data['errors']:
+            if error.get('attr') == 'line_item_product_id' and error.get('detail') == 'This field cannot be updated after creation.':
+                found_line_item_error = True
+                break
+        self.assertTrue(found_line_item_error, f"'line_item_product_id' error not found in {response.data['errors']}")
+
+        item1.refresh_from_db()
+        self.assertEqual(item1.line_item_product_id, initial_line_item_product_id)
+        self.assertEqual(item1.quantity, initial_quantity) # Assert quantity did NOT update
 
     def test_update_bom_line_item_missing_quantity(self):
         item1 = ProductBoMLineItem.objects.create(
@@ -671,6 +674,8 @@ class ProductAPITest(APITestCase):
             parent_product=self.purple_paint,
             quantity=2
         )
+        initial_line_item_product_id = item1.line_item_product_id
+        initial_quantity = item1.quantity
 
         url = reverse("product-bom-detail", args=[
             self.red_company.id,
@@ -683,17 +688,18 @@ class ProductAPITest(APITestCase):
             "line_item_product_id": self.blue_paint.id
         }, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(ProductBoMLineItem.objects.filter(
-            line_item_product=self.blue_paint,
-            parent_product=self.purple_paint,
-            quantity=1
-        ).exists())
-        self.assertFalse(ProductBoMLineItem.objects.filter(
-            line_item_product=self.red_paint,
-            parent_product=self.purple_paint,
-            quantity=2
-        ).exists())
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('errors', response.data)
+        found_line_item_error = False
+        for error in response.data['errors']:
+            if error.get('attr') == 'line_item_product_id' and error.get('detail') == 'This field cannot be updated after creation.':
+                found_line_item_error = True
+                break
+        self.assertTrue(found_line_item_error, f"'line_item_product_id' error not found in {response.data['errors']}")
+
+        item1.refresh_from_db()
+        self.assertEqual(item1.line_item_product_id, initial_line_item_product_id)
+        self.assertEqual(item1.quantity, initial_quantity)
 
     def test_partial_update_bom_line_item_quantity_only(self):
         item1 = ProductBoMLineItem.objects.create(
@@ -730,6 +736,8 @@ class ProductAPITest(APITestCase):
             parent_product=self.purple_paint,
             quantity=2
         )
+        initial_line_item_product_id = item1.line_item_product_id
+        initial_quantity = item1.quantity
 
         url = reverse("product-bom-detail", args=[
             self.red_company.id,
@@ -741,17 +749,18 @@ class ProductAPITest(APITestCase):
             "line_item_product_id": self.blue_paint.id
         }, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(ProductBoMLineItem.objects.filter(
-            line_item_product=self.blue_paint,
-            parent_product=self.purple_paint,
-            quantity=2
-        ).exists())
-        self.assertFalse(ProductBoMLineItem.objects.filter(
-            line_item_product=self.red_paint,
-            parent_product=self.purple_paint,
-            quantity=2
-        ).exists())
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('errors', response.data)
+        found_line_item_error = False
+        for error in response.data['errors']:
+            if error.get('attr') == 'line_item_product_id' and error.get('detail') == 'This field cannot be updated after creation.':
+                found_line_item_error = True
+                break
+        self.assertTrue(found_line_item_error, f"'line_item_product_id' error not found in {response.data['errors']}")
+
+        item1.refresh_from_db()
+        self.assertEqual(item1.line_item_product_id, initial_line_item_product_id)
+        self.assertEqual(item1.quantity, initial_quantity)
 
     def test_partial_update_bom_line_item_other_company(self):
         item1 = ProductBoMLineItem.objects.create(
