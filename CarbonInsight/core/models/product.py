@@ -147,7 +147,7 @@ class Product(models.Model):
 
         # Check if there are any EmissionOverrideFactors
         # If so, replace the emission trace with the overridden values
-        if self.override_factors.exists():
+        if self.override_factors.exists() and not self.supplier.is_reference:
             root.emissions_subtotal.clear()
             root.methodology = "User-provided values"
             root.mentions.append(EmissionTraceMention(
@@ -180,7 +180,7 @@ class Product(models.Model):
         return self.name
 
 class ProductEmissionOverrideFactor(models.Model):
-    emission = models.ForeignKey(
+    product = models.ForeignKey(
         "Product",
         on_delete=models.CASCADE,
         related_name="override_factors",

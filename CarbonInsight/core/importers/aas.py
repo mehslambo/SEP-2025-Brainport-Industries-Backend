@@ -11,7 +11,7 @@ from aas_test_engines.file import *
 from rest_framework.exceptions import ValidationError
 
 from core.models import Product, Company, Emission, LifecycleStage, TransportEmission, UserEnergyEmission, \
-    ProductionEnergyEmission, MaterialEmission, EmissionOverrideFactor
+    ProductionEnergyEmission, EmissionOverrideFactor
 from core.models.pcf_calculation_method import PcfCalculationMethod
 from core.models.reference_impact_unit import ReferenceImpactUnit
 

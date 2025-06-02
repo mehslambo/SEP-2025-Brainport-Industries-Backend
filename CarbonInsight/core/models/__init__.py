@@ -4,7 +4,6 @@ from .emission import Emission, EmissionOverrideFactor
 from .emission_bom_link import EmissionBoMLink
 from .company import Company
 from .company_membership import CompanyMembership
-from .material_emission import MaterialEmission, MaterialEmissionReference, MaterialEmissionReferenceFactor
 from .product import Product
 from .product_bom_line_item import ProductBoMLineItem
 from .product_sharing_request import ProductSharingRequest, ProductSharingRequestStatus
@@ -18,9 +17,6 @@ from .lifecycle_stage import LifecycleStage
 reversion.register(Emission)
 reversion.register(Company)
 reversion.register(CompanyMembership)
-reversion.register(MaterialEmission)
-reversion.register(MaterialEmissionReference)
-reversion.register(MaterialEmissionReferenceFactor)
 reversion.register(Product)
 reversion.register(ProductBoMLineItem)
 reversion.register(ProductSharingRequest)

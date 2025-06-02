@@ -4,7 +4,7 @@ from django.urls import reverse
 from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers
 from core.models import ProductBoMLineItem, ProductSharingRequestStatus, Product, Emission, TransportEmission, \
-    MaterialEmission, UserEnergyEmission, ProductionEnergyEmission
+    UserEnergyEmission, ProductionEnergyEmission
 from core.serializers.product_serializer import ProductSerializer
 
 class EmissionBoMSerializer(serializers.ModelSerializer):
@@ -30,8 +30,6 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
         kwargs = {"company_pk": company_pk, "product_pk": product_pk, "pk": obj.id}
         if obj.get_real_instance_class() == TransportEmission:
             return reverse("product-transport-emissions-detail", kwargs=kwargs)
-        elif obj.get_real_instance_class() == MaterialEmission:
-            return reverse("product-material-emissions-detail", kwargs=kwargs)
         elif obj.get_real_instance_class() == UserEnergyEmission:
             return reverse("product-user-energy-emissions-detail", kwargs=kwargs)
         elif obj.get_real_instance_class() == ProductionEnergyEmission:
