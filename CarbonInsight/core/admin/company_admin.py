@@ -18,6 +18,15 @@ class ProductInline(admin.TabularInline):
     extra = 0
     verbose_name = "Product"
     verbose_name_plural = "Products"
+    can_delete = False
+    show_change_link = False
+    readonly_fields = fields
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 @admin.register(Company)
 class CompanyAdmin(VersionAdmin):
@@ -26,3 +35,7 @@ class CompanyAdmin(VersionAdmin):
     search_fields = ("name", "vat_number", "business_registration_number", "is_reference", "auto_approve_product_sharing_requests")
     ordering = ("name",)
     inlines = [ProductInline,CompanyMembershipInline]
+    list_filter = (
+        ("is_reference", admin.BooleanFieldListFilter),
+        ("auto_approve_product_sharing_requests", admin.BooleanFieldListFilter),
+    )
