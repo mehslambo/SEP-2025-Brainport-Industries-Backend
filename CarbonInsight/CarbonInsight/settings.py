@@ -47,7 +47,6 @@ INSTALLED_APPS = [
     "django_admin_listfilter_dropdown",
     "django_countries",
     "polymorphic",
-    "reversion",
     "axes",
     "core",
 ]

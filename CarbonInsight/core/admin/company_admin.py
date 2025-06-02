@@ -1,5 +1,4 @@
 from django.contrib import admin
-from reversion.admin import VersionAdmin
 
 from core.models import Company, CompanyMembership, Product
 
@@ -29,7 +28,7 @@ class ProductInline(admin.TabularInline):
         return False
 
 @admin.register(Company)
-class CompanyAdmin(VersionAdmin):
+class CompanyAdmin(admin.ModelAdmin):
     model = Company
     list_display = ("name", "vat_number", "business_registration_number", "is_reference", "auto_approve_product_sharing_requests")
     search_fields = ("name", "vat_number", "business_registration_number", "is_reference", "auto_approve_product_sharing_requests")

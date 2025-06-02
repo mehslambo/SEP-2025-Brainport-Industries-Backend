@@ -1,4 +1,4 @@
-import reversion
+
 
 from .emission import Emission, EmissionOverrideFactor
 from .emission_bom_link import EmissionBoMLink
@@ -14,19 +14,4 @@ from .user_energy_emission import UserEnergyEmission, UserEnergyEmissionReferenc
 from .ai_conversation_log import AIConversationLog
 from .lifecycle_stage import LifecycleStage
 
-reversion.register(Emission)
-reversion.register(Company)
-reversion.register(CompanyMembership)
-reversion.register(Product)
-reversion.register(ProductBoMLineItem)
-reversion.register(ProductSharingRequest)
-reversion.register(ProductionEnergyEmission)
-reversion.register(ProductionEnergyEmissionReference)
-reversion.register(ProductionEnergyEmissionReferenceFactor)
-reversion.register(TransportEmission)
-reversion.register(TransportEmissionReference)
-reversion.register(TransportEmissionReferenceFactor)
-#reversion.register(User)
-reversion.register(UserEnergyEmission)
-reversion.register(UserEnergyEmissionReference)
-reversion.register(UserEnergyEmissionReferenceFactor)
+
