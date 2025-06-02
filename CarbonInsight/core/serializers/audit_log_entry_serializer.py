@@ -1,3 +1,5 @@
+from auditlog.registry import auditlog
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from auditlog.models import LogEntry
 from django.contrib.contenttypes.models import ContentType
@@ -14,13 +16,15 @@ class AuditLogEntrySerializer(serializers.ModelSerializer):
         read_only=True,
         default=None
     )
-    content_type_app_label = serializers.CharField(
+    content_type_app_label = serializers.ChoiceField(
         source="content_type.app_label",
-        read_only=True
+        read_only=True,
+        choices=[a._meta.app_label for a in auditlog.get_models()]
     )
-    content_type_model = serializers.CharField(
+    content_type_model = serializers.ChoiceField(
         source="content_type.model",
-        read_only=True
+        read_only=True,
+        choices=[m._meta.model_name for m in auditlog.get_models()]
     )
     changes = serializers.SerializerMethodField()
 
