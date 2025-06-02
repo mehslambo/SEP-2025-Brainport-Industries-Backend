@@ -180,7 +180,7 @@ class Product(models.Model):
         return self.name
 
 class ProductEmissionOverrideFactor(models.Model):
-    emission = models.ForeignKey(
+    product = models.ForeignKey(
         "Product",
         on_delete=models.CASCADE,
         related_name="override_factors",
