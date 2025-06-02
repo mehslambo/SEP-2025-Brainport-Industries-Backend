@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 
 
 class Company(models.Model):
@@ -15,6 +16,13 @@ class Company(models.Model):
         verbose_name = "Company"
         verbose_name_plural = "Companies"
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_reference"],
+                condition=Q(is_reference=True),
+                name="unique_reference_company"
+            )
+        ]
 
     def user_is_member(self, user) -> bool:
         return self.users.filter(id=user.id).exists()
