@@ -30,7 +30,7 @@ from core.views.user_energy_view_set import UserEnergyEmissionViewSet
 
 router = DefaultRouter()
 router.register(r"companies/my", MyCompaniesViewSet, basename="companies-my")
-router.register(r"companies", CompanyViewSet)
+router.register(r"companies", CompanyViewSet, basename="companies")
 router.register(r"reference/transport", TransportEmissionReferenceViewSet, basename="transport-reference")
 router.register(r"reference/user_energy", UserEnergyEmissionReferenceViewSet, basename="user-energy-reference")
 router.register(r"reference/production_energy", ProductionEnergyEmissionReferenceViewSet, basename="production-energy-reference")

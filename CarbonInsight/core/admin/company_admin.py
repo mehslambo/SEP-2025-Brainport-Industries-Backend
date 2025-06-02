@@ -22,7 +22,7 @@ class ProductInline(admin.TabularInline):
 @admin.register(Company)
 class CompanyAdmin(VersionAdmin):
     model = Company
-    list_display = ("name", "vat_number", "business_registration_number",)
-    search_fields = ("name", "vat_number", "business_registration_number",)
+    list_display = ("name", "vat_number", "business_registration_number", "is_reference", "auto_approve_product_sharing_requests")
+    search_fields = ("name", "vat_number", "business_registration_number", "is_reference", "auto_approve_product_sharing_requests")
     ordering = ("name",)
     inlines = [ProductInline,CompanyMembershipInline]

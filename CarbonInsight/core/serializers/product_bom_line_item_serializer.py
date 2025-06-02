@@ -30,8 +30,6 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
         kwargs = {"company_pk": company_pk, "product_pk": product_pk, "pk": obj.id}
         if obj.get_real_instance_class() == TransportEmission:
             return reverse("product-transport-emissions-detail", kwargs=kwargs)
-        elif obj.get_real_instance_class() == MaterialEmission:
-            return reverse("product-material-emissions-detail", kwargs=kwargs)
         elif obj.get_real_instance_class() == UserEnergyEmission:
             return reverse("product-user-energy-emissions-detail", kwargs=kwargs)
         elif obj.get_real_instance_class() == ProductionEnergyEmission:
