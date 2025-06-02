@@ -356,7 +356,7 @@ class ProductAPITest(APITestCase):
 
     def test_get_specific_product_bom_not_found(self):
         url = reverse("product-bom-detail", args=[
-            self.red_company_user1.id,
+            self.red_company.id,
             self.purple_paint.id,
             1
         ])
