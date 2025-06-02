@@ -1,23 +1,24 @@
 from io import BytesIO
 
+from auditlog.models import LogEntry
 from django.core.validators import FileExtensionValidator
 from django.http import FileResponse
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, inline_serializer
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
+from drf_spectacular.utils import inline_serializer
 from import_export.results import RowResult
 from rest_framework import viewsets, status, serializers
-from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError, PermissionDenied, UnsupportedMediaType
 from rest_framework.filters import SearchFilter
-from rest_framework.generics import get_object_or_404
-from rest_framework.parsers import FileUploadParser, MultiPartParser
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 from tablib import Dataset
 
 from core.importers.aas import aas_aasx_to_db, aas_json_to_db, aas_xml_to_db
+from core.importers.aas import validate_aas_aasx, validate_aas_json, validate_aas_xml
 from core.models import Product, Company
 from core.models.ai_conversation_log import AIConversationLog
 from core.permissions import ProductPermission
@@ -28,8 +29,6 @@ from core.serializers.product_serializer import ProductSerializer
 from core.serializers.product_sharing_request_serializer import ProductSharingRequestRequestAccessSerializer
 from core.services.ai_service import generate_ai_response
 from core.views.mixins.company_mixin import CompanyMixin
-
-from core.importers.aas import validate_aas_aasx, validate_aas_json, validate_aas_xml
 
 
 @extend_schema(
@@ -175,6 +174,7 @@ class ProductViewSet(
         product = self.get_object()
         file = product.export_to_aas_aasx()
         validate_aas_aasx(file)
+        LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to AAS AASX format")
         return FileResponse(
             file,
             as_attachment=True,
@@ -201,6 +201,7 @@ class ProductViewSet(
         product = self.get_object()
         file = product.export_to_aas_xml()
         validate_aas_xml(file)
+        LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to AAS XML format")
         return FileResponse(
             file,
             as_attachment=True,
@@ -227,6 +228,7 @@ class ProductViewSet(
         product = self.get_object()
         file = product.export_to_aas_json()
         validate_aas_json(file)
+        LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to AAS JSON format")
         return FileResponse(
             file,
             as_attachment=True,
@@ -253,6 +255,7 @@ class ProductViewSet(
     def export_scsn_pcf_xml(self, request, *args, **kwargs):
         product = self.get_object()
         file = product.export_to_scsn_pcf_xml()
+        LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to SCSN XML format (partial)")
         return FileResponse(
             file,
             as_attachment=True,
@@ -278,6 +281,7 @@ class ProductViewSet(
     def export_scsn_full_xml(self, request, *args, **kwargs):
         product = self.get_object()
         file = product.export_to_scsn_full_xml()
+        LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to SCSN XML format (full)")
         return FileResponse(
             file,
             as_attachment=True,
@@ -423,7 +427,7 @@ class ProductViewSet(
         dataset = ProductResource().export(queryset=self.get_queryset())
         csv_bytes = dataset.csv.encode("utf-8")
         file_io = BytesIO(csv_bytes)
-
+        LogEntry.objects.log_create(instance=self.get_parent_company(), force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to CSV format")
         return FileResponse(
             file_io,
             as_attachment=True,
@@ -449,7 +453,7 @@ class ProductViewSet(
         dataset = ProductResource().export(queryset=self.get_queryset())
         result = dataset.export(format="xlsx")
         file_io = BytesIO(result)
-
+        LogEntry.objects.log_create(instance=self.get_parent_company(), force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to XLSX format")
         return FileResponse(
             file_io,
             as_attachment=True,
