@@ -1,4 +1,4 @@
-
+from auditlog.registry import auditlog
 
 from .emission import Emission, EmissionOverrideFactor
 from .emission_bom_link import EmissionBoMLink
@@ -14,4 +14,19 @@ from .user_energy_emission import UserEnergyEmission, UserEnergyEmissionReferenc
 from .ai_conversation_log import AIConversationLog
 from .lifecycle_stage import LifecycleStage
 
-
+auditlog.register(Emission)
+auditlog.register(Company)
+auditlog.register(CompanyMembership)
+auditlog.register(Product)
+auditlog.register(ProductBoMLineItem)
+auditlog.register(ProductSharingRequest)
+auditlog.register(ProductionEnergyEmission)
+auditlog.register(ProductionEnergyEmissionReference)
+auditlog.register(ProductionEnergyEmissionReferenceFactor)
+auditlog.register(TransportEmission)
+auditlog.register(TransportEmissionReference)
+auditlog.register(TransportEmissionReferenceFactor)
+auditlog.register(User)
+auditlog.register(UserEnergyEmission)
+auditlog.register(UserEnergyEmissionReference)
+auditlog.register(UserEnergyEmissionReferenceFactor)
