@@ -8,6 +8,8 @@ class Company(models.Model):
     users = models.ManyToManyField(
         "User", through="CompanyMembership", related_name="companies"
     )
+    is_reference = models.BooleanField(default=False)
+    auto_approve_product_sharing_requests = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Company"
