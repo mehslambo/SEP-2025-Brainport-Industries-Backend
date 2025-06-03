@@ -72,6 +72,18 @@ class CompanyViewSet(viewsets.ModelViewSet):
             return AuditLogEntrySerializer
         return super().get_serializer_class()
 
+    def get_object(self):
+        raw_pk = self.kwargs["pk"]
+        if raw_pk == "reference":
+            # Look up the one reference company
+            try:
+                company = Company.objects.get(is_reference=True)
+            except Company.DoesNotExist:
+                raise NotFound("No reference company defined.")
+            return company
+        # Otherwise, fall back to normal queryset lookup
+        return super().get_object()
+
     def perform_create(self, serializer):
         company = serializer.save()
         user = self.request.user
