@@ -35,7 +35,7 @@ router.register(r"companies", CompanyViewSet)
 router.register(r"reference/transport", TransportEmissionReferenceViewSet, basename="transport-reference")
 router.register(r"reference/user_energy", UserEnergyEmissionReferenceViewSet, basename="user-energy-reference")
 router.register(r"reference/production_energy", ProductionEnergyEmissionReferenceViewSet, basename="production-energy-reference")
-router.register(r"audit", AuditLogViewSet, basename="audit")
+#router.register(r"audit", AuditLogViewSet, basename="audit")
 
 company_router = NestedDefaultRouter(router, r"companies", lookup="company")
 company_router.register(r"products", ProductViewSet)
