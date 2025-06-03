@@ -142,6 +142,8 @@ class ProductViewSet(
                 requester=requester,
                 user=user,
             )
+            LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.UPDATE,
+                                        changes_text=f"Requested access to product {product.name} emissions")
             return Response(status=status.HTTP_200_OK)
         except Exception as e:
             raise ValidationError(str(e))
