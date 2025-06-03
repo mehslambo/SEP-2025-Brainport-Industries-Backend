@@ -974,3 +974,97 @@ class ProductAPITest(APITestCase):
             parent_product=self.red_paint,
             quantity=1
         ).exists())
+
+    def test_successful_put_update_bom_line_item_quantity(self):
+        item = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint, # Belongs to red_company
+            parent_product=self.purple_paint, # Belongs to red_company
+            quantity=2
+        )
+        initial_line_item_product_id = item.line_item_product_id
+        initial_quantity = item.quantity
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item.id
+        ])
+
+        new_quantity = initial_quantity + 5
+
+        data = {
+            "quantity": new_quantity
+        }
+
+        response = self.client.put(url, data, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, f"PUT failed with status {response.status_code}: {response.data}")
+
+        item.refresh_from_db()
+
+        self.assertEqual(item.quantity, new_quantity)
+        self.assertEqual(item.line_item_product_id, initial_line_item_product_id)
+
+    def test_successful_patch_update_bom_line_item_quantity(self):
+
+        item = ProductBoMLineItem.objects.create(
+            line_item_product=self.red_paint,
+            parent_product=self.purple_paint,
+            quantity=10
+        )
+        initial_line_item_product_id = item.line_item_product_id
+        initial_quantity = item.quantity
+
+        url = reverse("product-bom-detail", args=[
+            self.red_company.id,
+            self.purple_paint.id,
+            item.id
+        ])
+
+        new_quantity = initial_quantity - 3
+
+        data = {
+            "quantity": new_quantity
+        }
+
+        response = self.client.patch(url, data, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, f"PATCH failed with status {response.status_code}: {response.data}")
+
+        item.refresh_from_db()
+
+        self.assertEqual(item.quantity, new_quantity)
+        self.assertEqual(item.line_item_product_id, initial_line_item_product_id)
+
+    def test_create_bom_line_item_without_line_item_product_id(self):
+        url = reverse("product-bom-list", args=[self.red_company.id, self.purple_paint.id])
+        data = {
+            "quantity": 3
+        }
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('errors', response.data)
+        found_line_item_error = False
+        for error in response.data['errors']:
+            if error.get('attr') == 'line_item_product' and error.get('detail') == 'This field is required.':
+                found_line_item_error = True
+                break
+        self.assertTrue(found_line_item_error, f"'line_item_product' required error not found in {response.data['errors']}")
+
+    def test_successful_create_bom_line_item(self):
+        url = reverse("product-bom-list", args=[self.red_company.id, self.purple_paint.id])
+        data = {
+            "quantity": 5,
+            "line_item_product_id": self.blue_paint.id
+        }
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIn('id', response.data)
+        self.assertEqual(response.data['quantity'], 5)
+        self.assertEqual(response.data['line_item_product']['id'], self.blue_paint.id)
+
+        self.assertTrue(ProductBoMLineItem.objects.filter(
+            parent_product=self.purple_paint,
+            line_item_product=self.blue_paint,
+            quantity=5
+        ).exists())
