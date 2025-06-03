@@ -163,6 +163,8 @@ class CompanyUserViewSet(
         except User.DoesNotExist:
             raise NotFound("User with this username does not exist.")
         CompanyMembership.objects.get_or_create(user=user, company=self.get_parent_company())
+        LogEntry.objects.log_create(instance=self.get_parent_company(), force_log=True, action=LogEntry.Action.CREATE,
+                                    changes_text=f"Added user {user.username} to company.")
         return Response(status=status.HTTP_201_CREATED)
 
     def destroy(self, request, pk=None, company_pk=None):
@@ -175,6 +177,8 @@ class CompanyUserViewSet(
             membership.delete()
         except CompanyMembership.DoesNotExist:
             raise NotFound("User is not a member of this company.")
+        LogEntry.objects.log_create(instance=self.get_parent_company(), force_log=True, action=LogEntry.Action.DELETE,
+                                    changes_text=f"Removed user {user.username} from company.")
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 @extend_schema_view(
