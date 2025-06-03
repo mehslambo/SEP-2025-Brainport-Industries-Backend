@@ -47,7 +47,8 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
     line_item_product_id = serializers.PrimaryKeyRelatedField(
         queryset=Product.objects.all(),
         source='line_item_product',
-        write_only=True
+        write_only=True,
+        required=False
     )
 
     class Meta:
@@ -71,6 +72,11 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
         # now inject product from the URL
         validated["parent_product"] = self.context["view"].get_parent_product()
         return validated
+
+    def create(self, validated_data):
+        if 'line_item_product' not in validated_data:
+            raise serializers.ValidationError({"line_item_product_id": "This field is required for creation."})
+        return super().create(validated_data)
 
     def update(self, instance, validated_data):
         if 'line_item_product' in validated_data:
