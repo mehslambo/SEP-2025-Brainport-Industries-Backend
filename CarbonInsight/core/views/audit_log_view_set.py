@@ -1,12 +1,12 @@
+from auditlog.models import LogEntry
 from auditlog.registry import auditlog
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter, extend_schema_view
 from rest_framework import viewsets
-from auditlog.models import LogEntry
 from rest_framework.permissions import IsAuthenticated
 
-from core.serializers.audit_log_entry_serializer import AuditLogEntrySerializer
 from core.filters import AuditLogFilter
-from django_filters.rest_framework import DjangoFilterBackend
+from core.serializers.audit_log_entry_serializer import AuditLogEntrySerializer
 
 registered_models = auditlog.get_models()
 registered_names = [
