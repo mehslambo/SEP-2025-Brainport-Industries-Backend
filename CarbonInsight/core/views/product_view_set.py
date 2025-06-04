@@ -423,6 +423,15 @@ class ProductViewSet(
             "Export all this company's products to CSV format. "
             "The CSV file will be returned as a downloadable attachment."
         ),
+        parameters=[
+            OpenApiParameter(
+                name="template",
+                type=OpenApiTypes.BOOL,
+                location="query",
+                description="If true, return only the header row as an empty template.",
+                required=False,
+            ),
+        ],
         responses={
             (200, 'text/csv'): OpenApiTypes.STR,
         }
@@ -431,7 +440,12 @@ class ProductViewSet(
             permission_classes=[IsAuthenticated, ProductPermission],
             url_path="export/csv")
     def export_csv(self, request, *args, **kwargs):
-        dataset = ProductResource().export(queryset=self.get_queryset())
+        # Check if template is requested
+        if request.query_params.get("template", "false").lower() == "true":
+            queryset = self.get_queryset()[:0]  # Empty queryset for template
+        else:
+            queryset = self.get_queryset()
+        dataset = ProductResource().export(queryset=queryset)
         csv_bytes = dataset.csv.encode("utf-8")
         file_io = BytesIO(csv_bytes)
         LogEntry.objects.log_create(instance=self.get_parent_company(), force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to CSV format")
@@ -449,6 +463,15 @@ class ProductViewSet(
                 "Export all this company's products to XLSX format. "
                 "The XLSX file will be returned as a downloadable attachment."
         ),
+        parameters=[
+            OpenApiParameter(
+                name="template",
+                type=OpenApiTypes.BOOL,
+                location="query",
+                description="If true, return only the header row as an empty template.",
+                required=False,
+            ),
+        ],
         responses={
             (200, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'): OpenApiTypes.BINARY,
         }
@@ -457,7 +480,12 @@ class ProductViewSet(
             permission_classes=[IsAuthenticated, ProductPermission],
             url_path="export/xlsx")
     def export_xlsx(self, request, *args, **kwargs):
-        dataset = ProductResource().export(queryset=self.get_queryset())
+        # Check if template is requested
+        if request.query_params.get("template", "false").lower() == "true":
+            queryset = self.get_queryset()[:0]  # Empty queryset for template
+        else:
+            queryset = self.get_queryset()
+        dataset = ProductResource().export(queryset=queryset)
         result = dataset.export(format="xlsx")
         file_io = BytesIO(result)
         LogEntry.objects.log_create(instance=self.get_parent_company(), force_log=True, action=LogEntry.Action.ACCESS, changes_text="Exported to XLSX format")
