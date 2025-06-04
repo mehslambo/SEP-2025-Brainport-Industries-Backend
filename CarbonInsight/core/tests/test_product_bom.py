@@ -527,7 +527,7 @@ class ProductAPITest(APITestCase):
             quantity=1
         ).exists())
 
-    def test_update_bom_line_item(self):
+    def test_update_bom_line_item_with_line_item_product_id_fail(self):
         item1 = ProductBoMLineItem.objects.create(
             line_item_product=self.red_paint,
             parent_product=self.purple_paint,
@@ -584,7 +584,7 @@ class ProductAPITest(APITestCase):
             quantity=2
         ).exists())
 
-    def test_update_bom_line_item_missing_line_item_product_id(self):
+    def test_update_bom_line_item(self):
         item1 = ProductBoMLineItem.objects.create(
             line_item_product=self.red_paint,
             parent_product=self.purple_paint,
@@ -601,11 +601,11 @@ class ProductAPITest(APITestCase):
             "quantity": 1
         }, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(ProductBoMLineItem.objects.filter(
             line_item_product=self.red_paint,
             parent_product=self.purple_paint,
-            quantity=2
+            quantity=1
         ).exists())
 
     def test_update_bom_line_item_other_company(self):
