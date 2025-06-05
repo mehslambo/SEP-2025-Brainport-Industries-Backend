@@ -8,6 +8,10 @@ from .reference_impact_unit import ReferenceImpactUnit
 
 
 class Emission(PolymorphicModel):
+    """
+    Abstract model that represents an emission.
+    """
+
     parent_product = models.ForeignKey("Product", on_delete=models.CASCADE, related_name="emissions")
     quantity = models.FloatField(default=1)
     line_items = models.ManyToManyField(
@@ -24,10 +28,6 @@ class Emission(PolymorphicModel):
     class Meta:
         verbose_name = "Emission"
         verbose_name_plural = "Emissions"
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
 
     def get_emission_trace(self) -> EmissionTrace:
         real_instance = self.get_real_instance()
