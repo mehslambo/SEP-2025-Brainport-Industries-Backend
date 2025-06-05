@@ -614,6 +614,7 @@ class ProductViewSet(
         tags=["Products"],
         summary="Audit log for product",
         description="Retrieve the audit log entries for a specific product, its BoM and its emissions.",
+        responses=AuditLogEntrySerializer(many=True),
     )
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, ProductPermission], url_path="audit")
     def audit(self, request, *args, **kwargs):
