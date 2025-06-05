@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from tablib import Dataset
 
 from core.importers.aas import aas_aasx_to_db, aas_json_to_db, aas_xml_to_db
-from core.importers.aas import validate_aas_aasx, validate_aas_json, validate_aas_xml
+from core.importers.aas_validators import validate_aas_aasx, validate_aas_json, validate_aas_xml
 from core.models import Product, Company, TransportEmission, UserEnergyEmission, ProductionEnergyEmission
 from core.models.ai_conversation_log import AIConversationLog
 from core.permissions import ProductPermission
@@ -294,6 +294,32 @@ class ProductViewSet(
             as_attachment=True,
             filename=f"{product.name}_scsn_full.xml",
             content_type="application/xml",
+        )
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Export product to ZIP",
+        description=(
+                "Export the product's data as a ZIP archive of all other exporters. "
+                "The ZIP file will be returned as a downloadable attachment."
+        ),
+        responses={
+            (200, 'application/zip'): OpenApiTypes.BINARY,
+        }
+    )
+    @action(detail=True, methods=["get"],
+            permission_classes=[IsAuthenticated, ProductPermission],
+            url_path="export/zip")
+    def export_zip(self, request, *args, **kwargs):
+        product = self.get_object()
+        file = product.export_to_zip()
+        LogEntry.objects.log_create(instance=product, force_log=True, action=LogEntry.Action.ACCESS,
+                                    changes_text="Exported to ZIP")
+        return FileResponse(
+            file,
+            as_attachment=True,
+            filename=f"{product.name}.zip",
+            content_type="application/zip",
         )
 
     @extend_schema(
