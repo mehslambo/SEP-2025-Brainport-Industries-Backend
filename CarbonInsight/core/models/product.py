@@ -14,6 +14,7 @@ from .product_sharing_request import ProductSharingRequest, ProductSharingReques
 from .reference_impact_unit import ReferenceImpactUnit
 from ..exporters.aas import product_to_aas_aasx, product_to_aas_json, product_to_aas_xml
 from ..exporters.scsn import product_to_scsn_full_xml, product_to_scsn_pcf_xml
+from ..exporters.zip import product_to_zip
 
 if TYPE_CHECKING:
     from .company import Company
@@ -175,6 +176,7 @@ class Product(models.Model):
     export_to_aas_json = product_to_aas_json
     export_to_scsn_full_xml = product_to_scsn_full_xml
     export_to_scsn_pcf_xml = product_to_scsn_pcf_xml
+    export_to_zip = product_to_zip
 
     def __str__(self):
         return self.name
