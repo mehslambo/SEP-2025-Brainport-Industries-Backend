@@ -1,7 +1,6 @@
 """
 Tests for the user API
 """
-#TODO update comments when the changes to the tests are merged
 
 from django.urls import reverse
 from rest_framework import status
@@ -164,6 +163,10 @@ class UserProfileAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_update_personal_user_details_put_to_existing_username(self):
+        """
+        Test for trying to update username of the currently active user with an existing username with a put request.
+        """
+
         url = reverse("user_profile")
 
         response = self.client.put(url, {"username": "2@redcompany.com", "email": "2@redcompany.com",
@@ -171,6 +174,10 @@ class UserProfileAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_update_personal_user_details_patch_to_existing_username(self):
+        """
+        Test for trying to update username of the currently active user with an existing username with a patch request.
+        """
+
         url = reverse("user_profile")
 
         response = self.client.patch(url, {"username": "2@redcompany.com",
@@ -178,6 +185,11 @@ class UserProfileAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_update_personal_user_details_put_different_username_and_email(self):
+        """
+        Test updating personal information of the currently active user with unmatching username and email with a put
+         request.
+        """
+
         url = reverse("user_profile")
 
         response = self.client.put(url, {"username": "3@newcompany.com", "email": "5@oldcompany.com",
@@ -193,6 +205,11 @@ class UserProfileAPITests(APITestCase):
         self.assertEqual(get_response.data["last_name"], "Pork")
 
     def test_update_personal_user_details_patch_different_username_and_email(self):
+        """
+        Test updating personal information of the currently active user with unmatching username and email with a patch
+         request.
+        """
+
         url = reverse("user_profile")
 
         response = self.client.patch(url, {"username": "3@newcompany.com", "email": "5@oldcompany.com",
