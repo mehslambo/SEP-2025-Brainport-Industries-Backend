@@ -9,6 +9,10 @@ from .reference_impact_unit import ReferenceImpactUnit
 
 
 class TransportEmission(Emission):
+    """
+    Class that models a transport emission.
+    """
+
     distance = models.FloatField(
         validators=[MinValueValidator(0.0)],
         help_text="Distance of the transport in km",
@@ -27,9 +31,23 @@ class TransportEmission(Emission):
 
     @property
     def tkm(self):
+        """
+        Function that returns the weight of the cargo multiplied by distance traveled.
+
+        Returns:
+            float: weight * distance traveled
+        """
+
         return self.weight * self.distance
 
     def _get_emission_trace(self) -> EmissionTrace:
+        """
+        _get_emission_trace override from Emission class, calculates the EmissionTrace of the TransportEmission.
+
+        Returns:
+            EmissionTrace object
+        """
+
         if self.reference is None:
             reference_multiplied_factor = EmissionTrace(
                 label="Transport emission",
@@ -49,6 +67,13 @@ class TransportEmission(Emission):
         verbose_name_plural = "Transport emissions"
 
     def __str__(self):
+        """
+        __str__ override that returns sub-products, distance the sub-products are carried and the main product name.
+
+        Returns:
+            str: sub-product name, distance carried, main product name
+        """
+
         out = f"{self.tkm}tkm (Transport) for {self.parent_product.name}/"
         if self.line_items.exists():
             for line_item in self.line_items.all():
@@ -56,11 +81,22 @@ class TransportEmission(Emission):
         return out.strip("/").strip(", ")
 
 class TransportEmissionReference(models.Model):
+    """
+    Class that models a production energy emission reference.
+    """
+
     common_name = models.CharField(max_length=255, null=True, blank=True)
     technical_name = models.CharField(max_length=255, null=True, blank=True)
 
     @property
     def name(self) -> str:
+        """
+        Returns the common name and the technical name for the TransportEmissionReference.
+
+        Returns:
+            str: Common name and the technical name for the TransportEmissionReference
+        """
+
         if self.common_name is not None:
             return self.common_name
         if self.technical_name is not None:
@@ -80,6 +116,13 @@ class TransportEmissionReference(models.Model):
         ]
 
     def get_emission_trace(self) -> EmissionTrace:
+        """
+        Calculates the PCF and returns a tree structured trace for emission that is to be used in DPP
+
+        Returns:
+            emission_trace: object of type EmissionTrace
+        """
+
         root = EmissionTrace(
             label=f"Reference values for {self.name}",
             methodology=f"Database lookup",
@@ -100,9 +143,21 @@ class TransportEmissionReference(models.Model):
     get_emission_trace.short_description = "Emissions trace"
 
     def __str__(self):
+        """
+        __str__ override that returns the name of the TransportEmissionReference
+
+        Returns:
+            str: Name of the TransportEmissionReference
+        """
+
         return self.name
 
 class TransportEmissionReferenceFactor(models.Model):
+    """
+    Class that models a transport emission reference factor which holds a lifecycle stage and emissions for the
+     lifecycle stage.
+    """
+
     emission_reference = models.ForeignKey(
         "TransportEmissionReference",
         on_delete=models.CASCADE,

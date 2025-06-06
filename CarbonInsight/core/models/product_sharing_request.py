@@ -4,12 +4,20 @@ from django.db.models import F, Q, CheckConstraint
 
 
 class ProductSharingRequestStatus(models.TextChoices):
+    """
+    Enum for product sharing request status
+    """
+
     PENDING = "Pending", "Pending"
     ACCEPTED = "Accepted", "Accepted"
     REJECTED = "Rejected", "Rejected"
     NOT_REQUESTED = "Not requested", "Not requested"
 
 class ProductSharingRequest(models.Model):
+    """
+    Class representing a product sharing request.
+    """
+
     product = models.ForeignKey(
         "Product",
         on_delete=models.CASCADE,
@@ -33,9 +41,23 @@ class ProductSharingRequest(models.Model):
 
     @property
     def supplier(self):
+        """
+        The function that returns the supplier of the product.
+
+        Returns:
+            Supplier: Company object
+        """
+
         return self.product.supplier
 
     def clean(self):
+        """
+        Function that raises validation errors if the supplier and the requester are the same Company.
+
+        Raises:
+            ValidationError
+        """
+
         if self.product.supplier == self.requester:
             raise ValidationError(
                 {"requester": "Requester must be different from the supplier."}
@@ -48,4 +70,11 @@ class ProductSharingRequest(models.Model):
         unique_together = ("product", "requester")
 
     def __str__(self):
+        """
+        __str__ override that returns the Product, Requester and the ProductSharingRequestStatus as string.
+
+        Returns:
+            str: Product, Requester, ProductSharingRequestStatus
+        """
+
         return f"{self.product} requested by {self.requester} is {self.status}"

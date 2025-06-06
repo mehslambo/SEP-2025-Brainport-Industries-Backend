@@ -3,6 +3,10 @@ from django.db.models import Q
 
 
 class Company(models.Model):
+    """
+    Model that represent a company.
+    """
+
     name = models.CharField(max_length=255)
     vat_number = models.CharField(max_length=255, unique=True)
     business_registration_number = models.CharField(max_length=255, unique=True)
@@ -25,7 +29,22 @@ class Company(models.Model):
         ]
 
     def user_is_member(self, user) -> bool:
+        """
+        Method that checks if a user is a member of the company.
+
+        Args:
+            user: an object type User
+        Returns:
+            bool: True if the user is a member of the company
+        """
+
         return self.users.filter(id=user.id).exists()
 
     def __str__(self):
+        """
+        __str__ override that returns the name of the company object.
+
+        Returns:
+            str: the name of the company
+        """
         return self.name
