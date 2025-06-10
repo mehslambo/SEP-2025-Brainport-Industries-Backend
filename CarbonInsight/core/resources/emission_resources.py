@@ -9,7 +9,16 @@ from core.models import Product, Emission, TransportEmission, TransportEmissionR
 def lookup_pk(queryset, raw_name, name_attr='name', pk_attr='pk', cutoff=75):
     """
     Fuzzy‐match raw_name against the `name_attr` of objects in `queryset`,
-    returning the corresponding `pk_attr`, or None if no match ≥ cutoff.
+     returning the corresponding `pk_attr`, or None if no match ≥ cutoff.
+
+    Args:
+        queryset: django.db.models.query.QuerySet
+        raw_name: str
+        name_attr: str
+        pk_attr: str
+        cutoff: int
+    Returns:
+        pk_attr: pk_attr or None
     """
     # Build a map of normalized names → PKs
     reference = {}
