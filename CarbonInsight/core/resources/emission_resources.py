@@ -46,12 +46,35 @@ def lookup_pk(queryset, raw_name, name_attr='name', pk_attr='pk', cutoff=75):
     return None
 
 class FuzzyFKWidget(ForeignKeyWidget):
+    """
+    Class that connects a user input to the actual Emission models, corrects user typo's to ensure sound database.
+    """
+
     def __init__(self, model, name_attr='name', cutoff=75):
+        """
+        __init__ override that initilizes FuzzyFKWidget instance.
+
+        Args:
+            model: UserEnergyEmission or ProductionEnergyEmission or TransportEmission model
+            name_attr: str
+            cutoff: int
+        """
+
         super().__init__(model, field=name_attr)
         self.name_attr = name_attr
         self.cutoff = cutoff
 
     def clean(self, value, row=None, *args, **kwargs):
+        """
+        Cleans and validates the input value by matching it to a model instance.
+
+        Args:
+            value: name
+            row (dict, optional): The data row being processed
+            *args: Additional positional arguments.
+            **kwargs: Additional keyword arguments.
+        """
+
         qs = self.model.objects.all()
         pk = lookup_pk(
             queryset=qs,
@@ -65,6 +88,10 @@ class FuzzyFKWidget(ForeignKeyWidget):
         return self.model.objects.get(pk=pk)
 
 class EmissionResource(resources.ModelResource):
+    """
+    Facilitates import and export of Emission objects.
+    """
+
     reference = fields.Field(
         column_name='reference',
         attribute='reference',
@@ -81,24 +108,45 @@ class EmissionResource(resources.ModelResource):
         import_id_fields = () # Always create a new instance
 
     def before_save_instance(self, instance, row, **kwargs):
+        """
+        Hook that runs before saving a model instance.
+
+        Args:
+            instance: Emission instance
+            row (dict): The data row being processed.
+            **kwargs: Additional keyword arguments.
+        """
+
         product = kwargs.get('product')
         if product:
             instance.parent_product = product
         super().before_save_instance(instance, row, **kwargs)
 
 class TransportEmissionResource(EmissionResource):
+    """
+    Facilitates import and export of TransportEmission objects.
+    """
+
     class Meta:
         model = TransportEmission
         exclude = EmissionResource.Meta.exclude
         import_id_fields = EmissionResource.Meta.import_id_fields
 
 class UserEnergyEmissionResource(EmissionResource):
+    """
+    Facilitates import and export of UserEnergyEmission objects.
+    """
+
     class Meta:
         model = UserEnergyEmission
         exclude = EmissionResource.Meta.exclude
         import_id_fields = EmissionResource.Meta.import_id_fields
 
 class ProductionEnergyEmissionResource(EmissionResource):
+    """
+    Facilitates import and export of ProductionEnergyEmission objects.
+    """
+
     class Meta:
         model = ProductionEnergyEmission
         exclude = EmissionResource.Meta.exclude

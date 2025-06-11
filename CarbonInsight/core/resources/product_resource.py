@@ -2,6 +2,10 @@ from import_export import resources
 from core.models import Product
 
 class ProductResource(resources.ModelResource):
+    """
+    Facilitates import and export of Product objects.
+    """
+
 
     class Meta:
         model = Product
@@ -11,6 +15,15 @@ class ProductResource(resources.ModelResource):
         report_skipped = False
 
     def before_save_instance(self, instance, row, **kwargs):
+        """
+        Hook that runs before saving a model instance.
+
+        Args:
+            instance: Product instance
+            row (dict): The data row being processed.
+            **kwargs: Additional keyword arguments.
+        """
+
         supplier = kwargs.get('supplier')
         if supplier:
             instance.supplier = supplier
