@@ -98,7 +98,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         description="Retrieve the audit log entries for a specific company and its products. ",
         responses=AuditLogEntrySerializer(many=True),
     )
-    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, CanEditCompany], url_path="audit")
+    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsCompanyMember], url_path="audit")
     def audit(self, request, *args, **kwargs):
         company = self.get_object()
 
