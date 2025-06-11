@@ -5,6 +5,10 @@ from core.models import Company
 
 
 class CompanySerializer(serializers.ModelSerializer):
+    """
+    Serializer for class Company.
+    """
+
     vat_number = serializers.CharField(
         validators=[UniqueValidator(queryset=Company.objects.all())]
     )
