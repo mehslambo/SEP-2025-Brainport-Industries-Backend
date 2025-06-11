@@ -1,7 +1,3 @@
-"""
-This module converts Asset Administration Shell (AAS) data into Django models.
-It supports importing from AASX, JSON, and XML formats, including file validation.
-"""
 import logging
 from decimal import Decimal
 from io import BytesIO, TextIOWrapper
@@ -14,6 +10,7 @@ from basyx.aas.model import DictObjectStore, Property, MultiLanguageProperty, Su
 from aas_test_engines.file import *
 from rest_framework.exceptions import ValidationError
 
+from core.importers.aas_validators import validate_aas_xml, validate_aas_json, validate_aas_aasx
 from core.models import Product, Company, Emission, LifecycleStage, TransportEmission, UserEnergyEmission, \
     ProductionEnergyEmission, EmissionOverrideFactor
 from core.models.pcf_calculation_method import PcfCalculationMethod
@@ -250,61 +247,3 @@ def get_error_critical_messages(result: AasTestResult) -> list[str]:
         errors.extend(get_error_critical_messages(sub_result))
     return errors
 
-def validate_aas_aasx(file:BytesIO, silent:bool=False) -> bool:
-    """
-    Validates an AASX file.
-
-    Args:
-        file: The AASX file content as a byte stream.
-        silent: If True, suppresses ValidationError and returns a boolean.
-
-    Returns:
-        True if the file is valid, False otherwise.
-
-    Raises:
-        ValidationError: If the file is invalid and silent is False.
-    """
-    result = check_aasx_file(BytesIO(file.getvalue()))  # I KNOW THIS IS A TYPING ISSUE, BUT USING TEXTIO CRASHES THE CHECKER
-    if not silent and not result.ok():
-        raise ValidationError({"file":f"AAS AASX file is not valid: \n"+'\n'.join(get_error_critical_messages(result))})
-    return result.ok()
-
-def validate_aas_json(file:BytesIO, silent:bool=False) -> bool:
-    """
-    Validates an AAS JSON file.
-
-    Args:
-        file: The AAS JSON file content as a byte stream.
-        silent: If True, suppresses ValidationError and returns a boolean.
-
-    Returns:
-        True if the file is valid, False otherwise.
-
-    Raises:
-        ValidationError: If the file is invalid and silent is False.
-    """
-    text_io = TextIOWrapper(BytesIO(file.getvalue()))
-    result = check_json_file(text_io)
-    if not silent and not result.ok():
-        raise ValidationError({"file":f"AAS JSON file is not valid: \n"+'\n'.join(get_error_critical_messages(result))})
-    return result.ok()
-
-def validate_aas_xml(file:BytesIO, silent:bool=False) -> bool:
-    """
-    Validates an AAS XML file.
-
-    Args:
-        file: The AAS XML file content as a byte stream.
-        silent: If True, suppresses ValidationError and returns a boolean.
-
-    Returns:
-        True if the file is valid, False otherwise.
-
-    Raises:
-        ValidationError: If the file is invalid and silent is False.
-    """
-    text_io = TextIOWrapper(BytesIO(file.getvalue()))
-    result = check_xml_file(text_io)
-    if not silent and not result.ok():
-        raise ValidationError({"file":f"AAS XML file is not valid: \n"+'\n'.join(get_error_critical_messages(result))})
-    return result.ok()

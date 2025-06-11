@@ -48,8 +48,8 @@ class ProductSerializer(WritableNestedModelSerializer):
         Returns:
             float or None
         """
-
-        if not obj.supplier.user_is_member(self.context['request'].user):
+        if (not obj.supplier.user_is_member(self.context['request'].user)
+                and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total
 
@@ -63,7 +63,8 @@ class ProductSerializer(WritableNestedModelSerializer):
             float or None
         """
 
-        if not obj.supplier.user_is_member(self.context['request'].user):
+        if (not obj.supplier.user_is_member(self.context['request'].user)
+                and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total_non_biogenic
 
@@ -77,7 +78,8 @@ class ProductSerializer(WritableNestedModelSerializer):
             float or None
         """
 
-        if not obj.supplier.user_is_member(self.context['request'].user):
+        if (not obj.supplier.user_is_member(self.context['request'].user)
+                and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total_biogenic
 

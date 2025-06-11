@@ -93,9 +93,10 @@ class CompanyViewSet(viewsets.ModelViewSet):
         return company
 
     @extend_schema(
-        tags=["Products"],
+        tags=["Companies"],
         summary="Audit log for company",
         description="Retrieve the audit log entries for a specific company and its products. ",
+        responses=AuditLogEntrySerializer(many=True),
     )
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, CanEditCompany], url_path="audit")
     def audit(self, request, *args, **kwargs):

@@ -2,7 +2,7 @@ from import_export import resources, fields
 from import_export.widgets import ForeignKeyWidget
 from rapidfuzz import fuzz, process
 
-from core.models import Product, Emission, TransportEmission, TransportEmissionReference, UserEnergyEmission, \
+from core.models import Emission, TransportEmission, TransportEmissionReference, UserEnergyEmission, \
     ProductionEnergyEmission
 
 
