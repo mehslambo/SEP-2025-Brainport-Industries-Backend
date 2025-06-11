@@ -34,17 +34,20 @@ class ProductSerializer(WritableNestedModelSerializer):
         ]
 
     def get_emission_total(self, obj: Product) -> Optional[float]:
-        if not obj.supplier.user_is_member(self.context['request'].user):
+        if (not obj.supplier.user_is_member(self.context['request'].user)
+                and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total
 
     def get_emission_total_non_biogenic(self, obj: Product) -> Optional[float]:
-        if not obj.supplier.user_is_member(self.context['request'].user):
+        if (not obj.supplier.user_is_member(self.context['request'].user)
+                and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total_non_biogenic
 
     def get_emission_total_biogenic(self, obj: Product) -> Optional[float]:
-        if not obj.supplier.user_is_member(self.context['request'].user):
+        if (not obj.supplier.user_is_member(self.context['request'].user)
+                and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total_biogenic
 
