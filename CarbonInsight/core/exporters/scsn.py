@@ -17,7 +17,8 @@ if TYPE_CHECKING:
     from core.models import Product
 
 def product_to_scsn_xml_tree(product: 'Product', include_filler_data:bool = True) -> etree.Element:
-    """Constructs an in-memory XML tree for a given product based on the SCSN UBL standard.
+    """
+    Constructs an in-memory XML tree for a given product based on the SCSN UBL standard.
 
     Args:
         product (Product): The Product instance to serialize.
@@ -165,7 +166,8 @@ def product_to_scsn_xml_tree(product: 'Product', include_filler_data:bool = True
     return measurement
 
 def product_to_scsn_pcf_xml(product: 'Product') -> BytesIO:
-    """Generates a minimal XML file containing only the core Product Carbon Footprint (PCF) data.
+    """
+    Generates a minimal XML file containing only the core Product Carbon Footprint (PCF) data.
 
     Args:
         product (Product): The Product instance for which to generate the PCF XML.
@@ -178,7 +180,8 @@ def product_to_scsn_pcf_xml(product: 'Product') -> BytesIO:
     return bytes_io
 
 def product_to_scsn_full_xml(product: 'Product') -> BytesIO:
-    """Generates the complete SCSN XML file for a product, including placeholder party and document data.
+    """
+    Generates the complete SCSN XML file for a product, including placeholder party and document data.
 
     Args:
         product (Product): The Product instance for which to generate the full XML.
