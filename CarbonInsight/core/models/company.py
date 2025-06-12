@@ -4,7 +4,7 @@ from django.db.models import Q
 
 class Company(models.Model):
     """
-    Model that represent a company.
+    Model that represents a company.
     """
 
     name = models.CharField(max_length=255)
@@ -30,7 +30,7 @@ class Company(models.Model):
 
     def user_is_member(self, user) -> bool:
         """
-        Method that checks if a user is a member of the company.
+        Checks if a user is a member of the company.
 
         Args:
             user: an object type User
@@ -45,6 +45,6 @@ class Company(models.Model):
         __str__ override that returns the name of the company object.
 
         Returns:
-            str: the name of the company
+            Name of the company
         """
         return self.name

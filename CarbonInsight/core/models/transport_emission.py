@@ -32,10 +32,10 @@ class TransportEmission(Emission):
     @property
     def tkm(self):
         """
-        Function that returns the weight of the cargo multiplied by distance traveled.
+        Returns the weight of the cargo multiplied by distance traveled.
 
         Returns:
-            float: weight * distance traveled
+            weight * distance traveled
         """
 
         return self.weight * self.distance
@@ -45,7 +45,7 @@ class TransportEmission(Emission):
         _get_emission_trace override from Emission class, calculates the EmissionTrace of the TransportEmission.
 
         Returns:
-            EmissionTrace object
+            generated EmissionTrace object for this transport emission
         """
 
         if self.reference is None:
@@ -71,7 +71,7 @@ class TransportEmission(Emission):
         __str__ override that returns sub-products, distance the sub-products are carried and the main product name.
 
         Returns:
-            str: sub-product name, distance carried, main product name
+            str containing sub-product name, distance carried, main product name
         """
 
         out = f"{self.tkm}tkm (Transport) for {self.parent_product.name}/"
@@ -94,7 +94,7 @@ class TransportEmissionReference(models.Model):
         Returns the common name and the technical name for the TransportEmissionReference.
 
         Returns:
-            str: Common name and the technical name for the TransportEmissionReference
+            Common name and the technical name for the TransportEmissionReference
         """
 
         if self.common_name is not None:
@@ -120,7 +120,7 @@ class TransportEmissionReference(models.Model):
         Calculates the PCF and returns a tree structured trace for emission that is to be used in DPP
 
         Returns:
-            emission_trace: object of type EmissionTrace
+            generated object of type EmissionTrace for this transport emission
         """
 
         root = EmissionTrace(
@@ -147,7 +147,7 @@ class TransportEmissionReference(models.Model):
         __str__ override that returns the name of the TransportEmissionReference
 
         Returns:
-            str: Name of the TransportEmissionReference
+            Name of the TransportEmissionReference
         """
 
         return self.name

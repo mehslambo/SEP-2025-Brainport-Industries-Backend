@@ -21,6 +21,6 @@ class CompanyMembership(models.Model):
         __str__ override that returns the user and the user is part of as str
 
         Returns:
-            str: str  containing the user and the company
+            str containing the user and the company
         """
         return f"{self.user} is a member of {self.company}"

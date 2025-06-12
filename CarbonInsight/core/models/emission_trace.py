@@ -35,7 +35,7 @@ class EmissionTraceMention:
         __str__ override that returns the mention class and the message of an emission trace mention as a string.
 
         Returns:
-            str: mention class and message of the emission trace object
+            mention class and message of the emission trace object
         """
 
         return f"{self.mention_class}: {self.message}"
@@ -45,7 +45,7 @@ class EmissionTraceMention:
         __hash__ override that returns a hash of the mention class and the message of an emission trace mention.
 
         Returns:
-            hash: hash of emission trace mention class and message
+            hash of emission trace mention class and message
         """
 
         return hash((self.mention_class, self.message))
@@ -64,7 +64,7 @@ class EmissionTraceChild:
         __str__ override that returns the quantity and the emission trace object as a string.
 
         Returns:
-            str: quantity and emission trace object as a string
+            quantity and emission trace object as a string
         """
 
         return f"{self.quantity}x {self.emission_trace}"
@@ -74,7 +74,7 @@ class EmissionTraceChild:
         __hash__ override that returns the quantity and the emission trace object as hash.
 
         Returns:
-            hash: hash of emission trace object and quantity
+            hash of emission trace object and quantity
         """
 
         return hash((self.emission_trace, self.quantity))
@@ -122,7 +122,7 @@ class EmissionSplit:
         __hash__ override that returns the biogenic and non-biogenic emissions in hash.
 
         Returns:
-            hash: hash of biogenic and non-biogenic emissions
+            hash of biogenic and non-biogenic emissions
         """
 
         return hash((self.biogenic, self.non_biogenic))
@@ -133,7 +133,7 @@ class EmissionSplit:
         Adds up biogenic and non-biogenic emissions together and returns the total emission.
 
         Returns:
-            float: total emission
+            total emission
         """
 
         return self.biogenic + self.non_biogenic
@@ -158,10 +158,10 @@ class EmissionTrace:
     @property
     def source(self) -> Optional[str]:
         """
-        Function returning the type of object that the EmissionTrace is linked to.
+        Returns the type of object that the EmissionTrace is linked to.
 
         Returns:
-            str: object type
+            Emission type as string
         """
 
         from core.models import (Product, Emission,
@@ -192,7 +192,7 @@ class EmissionTrace:
         __str__ override that returns an emission trace object information as a string.
 
         Returns:
-            str: emission trace object information
+            emission trace object information
         """
 
         return f"EmissionTrace(label={self.label}, emissions={self.emissions_subtotal}, children={self.children})"
@@ -202,7 +202,7 @@ class EmissionTrace:
         __hash__ override that returns the emission trace object information as a hash.
 
         Returns:
-            hash: hash of emission trace object information
+            hash of emission trace object information
         """
 
         return hash((self.label, tuple(self.emissions_subtotal.items()), tuple(self.children), tuple(self.mentions)))
@@ -214,7 +214,7 @@ class EmissionTrace:
         Args:
             quantity: float
         Returns:
-            EmissionTrace object
+            EmissionTrace object with multiplied emissions
         """
 
         if not isinstance(quantity, float):
@@ -238,10 +238,10 @@ class EmissionTrace:
 
     def sum_up(self):
         """
-        Function that returns the total emission per lifecycle stage.
+        Returns the total emission per lifecycle stage.
 
         Returns:
-            float: total emission per lifecycle stage
+            total emission per lifecycle stage
         """
 
         for child in self.children:
@@ -256,7 +256,7 @@ class EmissionTrace:
         __float__ override that returns the total emission of an EmissionTrace object
 
         Returns:
-            float: total emission of an EmissionTrace object
+            total emission of an EmissionTrace object as float
         """
 
         return self.total
@@ -264,10 +264,10 @@ class EmissionTrace:
     @property
     def total_biogenic(self) -> float:
         """
-        Function that returns the total biogenic emission of an EmissionTrace object
+        Returns the total biogenic emission of an EmissionTrace object
 
         Returns:
-            float: total biogenic emission of an EmissionTrace object
+            total biogenic emission of an EmissionTrace object as float
         """
 
         return round(sum(split.biogenic for split in self.emissions_subtotal.values()), 2)
@@ -275,10 +275,10 @@ class EmissionTrace:
     @property
     def total_non_biogenic(self) -> float:
         """
-        Function that returns the total non-biogenic emission of an EmissionTrace object
+        Returns the total non-biogenic emission of an EmissionTrace object
 
         Returns:
-            float: total non-biogenic emission of an EmissionTrace object
+            total non-biogenic emission of an EmissionTrace object as float
         """
 
         return round(sum(split.non_biogenic for split in self.emissions_subtotal.values()), 2)
@@ -286,10 +286,10 @@ class EmissionTrace:
     @property
     def total(self) -> float:
         """
-        Function that returns the total emission of an EmissionTrace object
+        Returns the total emission of an EmissionTrace object
 
         Returns:
-            float: total emission of an EmissionTrace object
+            total emission of an EmissionTrace object as float
         """
 
         return round(sum(split.total for split in self.emissions_subtotal.values()), 2)

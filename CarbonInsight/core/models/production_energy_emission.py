@@ -30,7 +30,7 @@ class ProductionEnergyEmission(Emission):
         _get_emission_trace override from Emission class, calculates the EmissionTrace of the ProductionEnergyEmission.
 
         Returns:
-            EmissionTrace object
+            generated EmissionTrace object for this production energy emission
         """
 
         if self.reference is None:
@@ -56,7 +56,7 @@ class ProductionEnergyEmission(Emission):
         __str__ override that returns the energy consumption in kWh and the Product name the emission is attached to.
 
         Returns:
-            str: Energy consumption in kWh and the Product name the emission is attached to.
+            Energy consumption in kWh and the Product name the emission is attached to.
         """
 
         return f"{self.energy_consumption}kWh (Production energy) for {self.parent_product.name}"
@@ -75,7 +75,7 @@ class ProductionEnergyEmissionReference(models.Model):
         Returns the common name and the technical name for the ProductionEnergyEmissionReference.
 
         Returns:
-            str: Common name and the technical name for the ProductionEnergyEmissionReference
+            Common name and the technical name for the ProductionEnergyEmissionReference
         """
 
         if self.common_name is not None:
@@ -99,7 +99,7 @@ class ProductionEnergyEmissionReference(models.Model):
         Calculates the PCF and returns a tree structured trace for emission that is to be used in DPP
 
         Returns:
-            emission_trace: object of type EmissionTrace
+            generated EmissionTrace for this production energy emission
         """
 
         root = EmissionTrace(
@@ -126,7 +126,7 @@ class ProductionEnergyEmissionReference(models.Model):
         __str__ override that returns the name of the ProductionEnergyEmissionReference
 
         Returns:
-            str: Name of the ProductionEnergyEmissionReference
+            Name of the ProductionEnergyEmissionReference
         """
 
         return self.name

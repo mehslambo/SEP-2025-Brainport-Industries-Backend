@@ -34,10 +34,10 @@ class LifecycleStage(models.TextChoices):
 
     def get_aas_value(self) -> str:
         """
-        Function that returns the str name of a lifecycle stage
+        Returns the str name of a lifecycle stage
 
         Returns:
-            str: name of the lifecycle stage
+            name of the lifecycle stage
         """
 
         match self:
@@ -90,10 +90,10 @@ class LifecycleStage(models.TextChoices):
 
     def get_aas_value_id(self) -> str:
         """
-        Function that the value ID of a lifecycle stage
+        Returns the value ID of a lifecycle stage
 
         Returns:
-            str: value ID of the lifecycle stage
+            value ID of the lifecycle stage
         """
 
         match self:
@@ -150,7 +150,7 @@ class LifecycleStage(models.TextChoices):
         Converts an AAS value ID to a LifecycleStage value.
 
         Returns:
-            str: value ID of the lifecycle stage
+            value ID of the lifecycle stage
         """
         for stage in LifecycleStage:
             if stage.get_aas_value_id() == aas_value_id:

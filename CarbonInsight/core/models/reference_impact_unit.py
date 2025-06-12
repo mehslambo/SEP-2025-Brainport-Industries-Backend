@@ -23,7 +23,7 @@ class ReferenceImpactUnit(models.TextChoices):
         Returns the shorthand name of the ReferenceImpactUnit.
 
         Returns:
-            str: shorthand name of the ReferenceImpactUnit
+            shorthand name of the ReferenceImpactUnit
         """
 
         match self:
@@ -53,7 +53,7 @@ class ReferenceImpactUnit(models.TextChoices):
         Returns the value ID of the ReferenceImpactUnit.
 
         Returns:
-            str: value ID of the ReferenceImpactUnit
+            value ID of the ReferenceImpactUnit
         """
 
         match self:

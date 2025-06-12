@@ -42,17 +42,17 @@ class ProductSharingRequest(models.Model):
     @property
     def supplier(self):
         """
-        The function that returns the supplier of the product.
+        Returns the supplier of the product.
 
         Returns:
-            Supplier: Company object
+            Company object which supplies the child product
         """
 
         return self.product.supplier
 
     def clean(self):
         """
-        Function that raises validation errors if the supplier and the requester are the same Company.
+        Raises validation errors if the supplier and the requester are the same Company.
 
         Raises:
             ValidationError
@@ -74,7 +74,7 @@ class ProductSharingRequest(models.Model):
         __str__ override that returns the Product, Requester and the ProductSharingRequestStatus as string.
 
         Returns:
-            str: Product, Requester, ProductSharingRequestStatus
+            A str containing Product, Requester, ProductSharingRequestStatus
         """
 
         return f"{self.product} requested by {self.requester} is {self.status}"
