@@ -43,7 +43,7 @@ class ProductSharingRequest(models.Model):
 
     def save(self, *args, **kwargs):
         """
-        Forces a fullclean on every save.
+        Forces a full clean on every save.
         """
 
         self.full_clean()
