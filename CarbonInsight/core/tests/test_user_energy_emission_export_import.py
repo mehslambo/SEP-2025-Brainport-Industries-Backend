@@ -1,4 +1,6 @@
 from io import BytesIO, TextIOWrapper
+
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -116,3 +118,33 @@ class UserEnergyEmissionExportImportTests(APITestCase):
         url = reverse("product-user-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_import_csv_creates(self):
+        url_exp = reverse("product-user-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        raw = self._get_stream_bytes(self.client.get(url_exp))
+
+        UserEnergyEmission.objects.filter(parent_product=self.iphone).delete()
+        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), 0)
+
+        url_imp = reverse("product-user-energy-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
+        uploaded = SimpleUploadedFile("user.csv", raw, content_type="text/csv")
+        resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
+
+        self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(len(resp_imp.data), 1)
+        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)
+
+    def test_import_csv_fuzzy(self):
+        url_exp = reverse("product-user-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        raw = self._get_stream_bytes(self.client.get(url_exp))
+
+        raw = raw.replace(b"UserRef", b"UsrRef")  # fuzzy tweak
+
+        UserEnergyEmission.objects.filter(parent_product=self.iphone).delete()
+        url_imp = reverse("product-user-energy-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
+        uploaded = SimpleUploadedFile("user_fuzzy.csv", raw, content_type="text/csv")
+        resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
+
+        self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(len(resp_imp.data), 1)
+        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)

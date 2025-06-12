@@ -1,4 +1,6 @@
 from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -12,7 +14,7 @@ from core.models import (
 )
 
 
-class ProductionEnergyEmissionExportTests(APITestCase):
+class ProductionEnergyEmissionExportImportTests(APITestCase):
     def setUp(self):
         tech_companies_setup(self)
 
@@ -39,7 +41,7 @@ class ProductionEnergyEmissionExportTests(APITestCase):
         return buffer.getvalue()
 
     def test_export_csv(self):
-        url = reverse("productionenergyemission-export-csv", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-production-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -54,7 +56,7 @@ class ProductionEnergyEmissionExportTests(APITestCase):
         self.assertIn("energy_consumption", header)
 
     def test_export_csv_template(self):
-        url = reverse("productionenergyemission-export-csv", args=[self.apple.id, self.iphone.id]) + "?template=true"
+        url = reverse("product-production-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id]) + "?template=true"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -64,7 +66,7 @@ class ProductionEnergyEmissionExportTests(APITestCase):
         self.assertIn("energy_consumption", header)
 
     def test_export_xlsx(self):
-        url = reverse("productionenergyemission-export-xlsx", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-production-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -84,7 +86,7 @@ class ProductionEnergyEmissionExportTests(APITestCase):
         self.assertIn("energy_consumption", headers)
 
     def test_export_xlsx_template(self):
-        url = reverse("productionenergyemission-export-xlsx", args=[self.apple.id, self.iphone.id]) + "?template=true"
+        url = reverse("product-production-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id]) + "?template=true"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -97,12 +99,42 @@ class ProductionEnergyEmissionExportTests(APITestCase):
 
     def test_export_csv_not_logged_in(self):
         self.client.credentials()
-        url = reverse("productionenergyemission-export-csv", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-production-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_export_xlsx_not_logged_in(self):
         self.client.credentials()
-        url = reverse("productionenergyemission-export-xlsx", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-production-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_import_csv_creates(self):
+        url_exp = reverse("product-production-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        raw = self._get_stream_bytes(self.client.get(url_exp))
+
+        ProductionEnergyEmission.objects.filter(parent_product=self.iphone).delete()
+        self.assertEqual(ProductionEnergyEmission.objects.filter(parent_product=self.iphone).count(), 0)
+
+        url_imp = reverse("product-production-energy-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
+        uploaded = SimpleUploadedFile("prod.csv", raw, content_type="text/csv")
+        resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
+
+        self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(len(resp_imp.data), 1)
+        self.assertEqual(ProductionEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)
+
+    def test_import_csv_fuzzy(self):
+        url_exp = reverse("product-production-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        raw = self._get_stream_bytes(self.client.get(url_exp))
+
+        raw = raw.replace(b"ProdRef", b"PrdRef")  # fuzzy tweak
+
+        ProductionEnergyEmission.objects.filter(parent_product=self.iphone).delete()
+        url_imp = reverse("product-production-energy-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
+        uploaded = SimpleUploadedFile("prod_fuzzy.csv", raw, content_type="text/csv")
+        resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
+
+        self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(len(resp_imp.data), 1)
+        self.assertEqual(ProductionEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)

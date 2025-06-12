@@ -1,4 +1,6 @@
 from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -8,7 +10,7 @@ from core.tests.setup_functions import tech_companies_setup
 from core.models import TransportEmission, TransportEmissionReference, TransportEmissionReferenceFactor
 
 
-class TransportEmissionExportTests(APITestCase):
+class TransportEmissionExportImportTests(APITestCase):
     def setUp(self):
         tech_companies_setup(self)
         # create a reference with one factor
@@ -34,7 +36,7 @@ class TransportEmissionExportTests(APITestCase):
         return buffer.getvalue()
 
     def test_export_csv(self):
-        url = reverse("transportemission-export-csv", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-transport-emissions-export-csv", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -51,7 +53,7 @@ class TransportEmissionExportTests(APITestCase):
         self.assertIn("weight", lines[0])
 
     def test_export_csv_template(self):
-        url = reverse("transportemission-export-csv", args=[self.apple.id, self.iphone.id]) + "?template=true"
+        url = reverse("product-transport-emissions-export-csv", args=[self.apple.id, self.iphone.id]) + "?template=true"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -60,7 +62,7 @@ class TransportEmissionExportTests(APITestCase):
         self.assertEqual(len(lines), 1, "Template should only have header row")
 
     def test_export_xlsx(self):
-        url = reverse("transportemission-export-xlsx", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-transport-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -82,7 +84,7 @@ class TransportEmissionExportTests(APITestCase):
         self.assertIn("weight", headers)
 
     def test_export_xlsx_template(self):
-        url = reverse("transportemission-export-xlsx", args=[self.apple.id, self.iphone.id]) + "?template=true"
+        url = reverse("product-transport-emissions-export-xlsx", args=[self.apple.id, self.iphone.id]) + "?template=true"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -94,12 +96,48 @@ class TransportEmissionExportTests(APITestCase):
 
     def test_export_csv_not_logged_in(self):
         self.client.credentials()  # remove auth
-        url = reverse("transportemission-export-csv", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-transport-emissions-export-csv", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_export_xlsx_not_logged_in(self):
         self.client.credentials()
-        url = reverse("transportemission-export-xlsx", args=[self.apple.id, self.iphone.id])
+        url = reverse("product-transport-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_import_csv_creates(self):
+        # export first
+        url_exp = reverse("product-transport-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        resp_exp = self.client.get(url_exp)
+        raw = self._get_stream_bytes(resp_exp)
+
+        # delete existing
+        TransportEmission.objects.filter(parent_product=self.iphone).delete()
+        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), 0)
+
+        # import
+        url_imp = reverse("product-transport-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
+        uploaded = SimpleUploadedFile("trans.csv", raw, content_type="text/csv")
+        resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
+
+        self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
+        # one created
+        self.assertEqual(len(resp_imp.data), 1)
+        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), 2)
+
+    def test_import_csv_fuzzy(self):
+        url_exp = reverse("product-transport-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        raw = self._get_stream_bytes(self.client.get(url_exp))
+
+        # tweak reference name in CSV for fuzzy matching
+        raw = raw.replace(b"TestRef", b"TstRef")
+
+        TransportEmission.objects.filter(parent_product=self.iphone).delete()
+        url_imp = reverse("product-transport-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
+        uploaded = SimpleUploadedFile("trans_fuzzy.csv", raw, content_type="text/csv")
+        resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
+
+        self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(len(resp_imp.data), 1)
+        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), 2)
