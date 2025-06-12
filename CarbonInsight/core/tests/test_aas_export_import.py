@@ -9,7 +9,7 @@ from core.models import Product
 from core.tests.setup_functions import tech_companies_setup
 
 
-class DPPAPITests(APITestCase):
+class AASExportImportTests(APITestCase):
     def setUp(self):
         tech_companies_setup(self)
 
