@@ -41,6 +41,10 @@ class ProductSharingRequest(models.Model):
                 {"requester": "Requester must be different from the supplier."}
             )
 
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super(ProductSharingRequest, self).save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Product sharing request"
         verbose_name_plural = "Product sharing requests"
