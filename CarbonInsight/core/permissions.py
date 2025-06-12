@@ -18,6 +18,8 @@ class IsCompanyMember(BasePermission):
         # only nested company routes include company_pk
         company_pk = view.kwargs.get('company_pk')
         if not company_pk:
+            company_pk = view.kwargs.get('pk')
+        if not company_pk:
             return False
 
         try:

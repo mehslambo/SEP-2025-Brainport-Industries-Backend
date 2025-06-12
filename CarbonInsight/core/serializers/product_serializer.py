@@ -23,6 +23,7 @@ class ProductSerializer(WritableNestedModelSerializer):
     Serializer for Product.
     """
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
+    supplier_name = serializers.CharField(source='supplier.name', read_only=True)
     emission_total = serializers.SerializerMethodField()
     emission_total_non_biogenic = serializers.SerializerMethodField()
     emission_total_biogenic = serializers.SerializerMethodField()
