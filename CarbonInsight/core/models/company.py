@@ -43,7 +43,7 @@ class Company(models.Model):
 
         return self.users.filter(id=user.id).exists()
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the company object.
 

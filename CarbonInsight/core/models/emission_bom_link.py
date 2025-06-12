@@ -24,7 +24,7 @@ class EmissionBoMLink(models.Model):
         verbose_name_plural = "Emission BoM links"
         unique_together = ("emission", "line_item")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the emission and the name of the BoM item it is linked to.
         """

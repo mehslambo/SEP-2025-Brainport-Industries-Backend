@@ -27,10 +27,10 @@ class PcfCalculationMethod(models.TextChoices):
 
     def get_aas_value(self) -> str:
         """
-        Returns the str name of a pcf calculation method
+        Returns the AAS-compatible value of a pcf calculation method.
 
         Returns:
-            name of the pcf calculation method
+            AAS-compatible value of the pcf calculation method
         """
 
         match self:
@@ -73,10 +73,10 @@ class PcfCalculationMethod(models.TextChoices):
 
     def get_aas_value_id(self) -> str:
         """
-        Returns the value ID of a pcf calculation method
+        Returns the AAS-compatible value ID of a pcf calculation method.
 
         Returns:
-            value ID of the pcf calculation method
+            AAS-compatible value ID of the pcf calculation method
         """
 
         match self:
@@ -123,7 +123,7 @@ class PcfCalculationMethod(models.TextChoices):
         Converts an AAS value ID to a PcfCalculationMethod value.
 
         Returns:
-            value ID of pcf calculation method
+            PCF calculation method corresponding to the AAS value ID, or PcfCalculationMethod.OTHER if not found.
         """
         for stage in PcfCalculationMethod:
             if stage.get_aas_value_id() == aas_value_id:

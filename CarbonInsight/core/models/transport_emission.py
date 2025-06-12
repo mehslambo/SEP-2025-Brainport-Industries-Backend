@@ -66,7 +66,7 @@ class TransportEmission(Emission):
         verbose_name = "Transport emission"
         verbose_name_plural = "Transport emissions"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns sub-products, distance the sub-products are carried and the main product name.
 
@@ -142,7 +142,7 @@ class TransportEmissionReference(models.Model):
         return root
     get_emission_trace.short_description = "Emissions trace"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the TransportEmissionReference
 

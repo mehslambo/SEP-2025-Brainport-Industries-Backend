@@ -86,7 +86,7 @@ class ProductBoMLineItem(models.Model):
             )
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the Product name, sub-product name and the quantity of the sub-product as string.
 

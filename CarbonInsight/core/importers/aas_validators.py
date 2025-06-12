@@ -5,6 +5,26 @@ from aas_test_engines.file import *
 from rest_framework.exceptions import ValidationError
 
 logger = logging.getLogger(__name__)
+
+def get_error_critical_messages(result: AasTestResult) -> list[str]:
+    """
+    Recursively extracts all ERROR and CRITICAL messages from an AasTestResult.
+
+    Args:
+        result: The top-level result from the AAS test engine.
+
+    Returns:
+        A flat list of all error and critical messages.
+    """
+    errors = []
+    if result.level == Level.CRITICAL:
+        errors.append(result.message)
+    elif result.level == Level.ERROR:
+        errors.append(result.message)
+    for sub_result in result.sub_results:
+        errors.extend(get_error_critical_messages(sub_result))
+    return errors
+
 def validate_aas_aasx(file:BytesIO, silent:bool=False) -> bool:
     """
     Validates an AASX file.

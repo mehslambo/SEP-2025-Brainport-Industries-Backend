@@ -16,7 +16,7 @@ class CompanyMembership(models.Model):
         unique_together = ("user", "company")
         ordering = ["-date_joined"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the user and the user is part of as str
 

@@ -20,10 +20,10 @@ class ReferenceImpactUnit(models.TextChoices):
 
     def get_aas_value(self) -> str:
         """
-        Returns the shorthand name of the ReferenceImpactUnit.
+        Returns the AAS-compatible shorthand name of the ReferenceImpactUnit.
 
         Returns:
-            shorthand name of the ReferenceImpactUnit
+            AAS-compatible shorthand name of the ReferenceImpactUnit
         """
 
         match self:
@@ -50,10 +50,10 @@ class ReferenceImpactUnit(models.TextChoices):
 
     def get_aas_value_id(self) -> str:
         """
-        Returns the value ID of the ReferenceImpactUnit.
+        Returns the AAS-compatible value ID of the ReferenceImpactUnit.
 
         Returns:
-            value ID of the ReferenceImpactUnit
+            AAS-compatible value ID of the ReferenceImpactUnit
         """
 
         match self:

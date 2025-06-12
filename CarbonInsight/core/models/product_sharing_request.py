@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q, CheckConstraint
 
+
+if TYPE_CHECKING:
+    from core.models.company import Company
 
 class ProductSharingRequestStatus(models.TextChoices):
     """
@@ -40,7 +45,7 @@ class ProductSharingRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property
-    def supplier(self):
+    def supplier(self) -> "Company":
         """
         Returns the supplier of the product.
 
@@ -69,7 +74,7 @@ class ProductSharingRequest(models.Model):
         ordering = ["-created_at"]
         unique_together = ("product", "requester")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the Product, Requester and the ProductSharingRequestStatus as string.
 

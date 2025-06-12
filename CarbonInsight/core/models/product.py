@@ -206,7 +206,7 @@ class Product(models.Model):
     export_to_scsn_pcf_xml = product_to_scsn_pcf_xml
     export_to_zip = product_to_zip
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the Product.
 

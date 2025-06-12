@@ -22,7 +22,7 @@ class User(AbstractUser):
         self.username = self.email
         super().save(*args, **kwargs)
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override returning username, first name and last name of the user.
 

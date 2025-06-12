@@ -51,7 +51,7 @@ class UserEnergyEmission(Emission):
         verbose_name = "User energy emission"
         verbose_name_plural = "User energy emissions"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the energy consumption in kWh and the Product name the emission is attached to.
 
@@ -121,7 +121,7 @@ class UserEnergyEmissionReference(models.Model):
         return root
     get_emission_trace.short_description = "Emissions trace"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the UserEnergyEmissionReference
 

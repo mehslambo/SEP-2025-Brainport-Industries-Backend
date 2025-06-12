@@ -127,9 +127,6 @@ def aas_to_emissions(objects: DictObjectStore) -> Tuple[Iterable[Emission], Iter
         elif "production" in source or "energy" in source or "manufacturing" in source:
             emission = ProductionEnergyEmission()
             emission.energy_consumption = 0
-        elif "material" in source:
-            emission = MaterialEmission()
-            emission.weight = 0
         else:
             logger.warning(f"Unknown emission source {source} when importing AAS")
             continue
@@ -227,23 +224,4 @@ def aas_xml_to_db(file:BytesIO, supplier:Company) -> Product:
     read_aas_json_file_into(objects, file)
 
     return aas_objects_to_db(objects, supplier)
-
-def get_error_critical_messages(result: AasTestResult) -> list[str]:
-    """
-    Recursively extracts all ERROR and CRITICAL messages from an AasTestResult.
-
-    Args:
-        result: The top-level result from the AAS test engine.
-
-    Returns:
-        A flat list of all error and critical messages.
-    """
-    errors = []
-    if result.level == Level.CRITICAL:
-        errors.append(result.message)
-    elif result.level == Level.ERROR:
-        errors.append(result.message)
-    for sub_result in result.sub_results:
-        errors.extend(get_error_critical_messages(sub_result))
-    return errors
 

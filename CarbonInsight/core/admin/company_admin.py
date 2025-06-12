@@ -1,4 +1,7 @@
+from typing import Optional
+
 from django.contrib import admin
+from django.http import HttpRequest
 
 from core.models import Company, CompanyMembership, Product
 
@@ -21,10 +24,10 @@ class ProductInline(admin.TabularInline):
     show_change_link = False
     readonly_fields = fields
 
-    def has_add_permission(self, request, obj=None):
+    def has_add_permission(self, request: HttpRequest, obj:Optional[Product]=None) -> bool:
         return False
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(self, request: HttpRequest, obj:Optional[Product]=None) -> bool:
         return False
 
 @admin.register(Company)

@@ -30,7 +30,7 @@ class EmissionTraceMention:
     mention_class: EmissionTraceMentionClass
     message: str
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the mention class and the message of an emission trace mention as a string.
 
@@ -40,7 +40,7 @@ class EmissionTraceMention:
 
         return f"{self.mention_class}: {self.message}"
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         """
         __hash__ override that returns a hash of the mention class and the message of an emission trace mention.
 
@@ -59,7 +59,7 @@ class EmissionTraceChild:
     emission_trace: 'EmissionTrace'
     quantity: float
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the quantity and the emission trace object as a string.
 
@@ -69,7 +69,7 @@ class EmissionTraceChild:
 
         return f"{self.quantity}x {self.emission_trace}"
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         """
         __hash__ override that returns the quantity and the emission trace object as hash.
 
@@ -117,7 +117,7 @@ class EmissionSplit:
             non_biogenic=self.non_biogenic * factor,
         )
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         """
         __hash__ override that returns the biogenic and non-biogenic emissions in hash.
 
@@ -187,7 +187,7 @@ class EmissionTrace:
         else:
             return None
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns an emission trace object information as a string.
 
@@ -197,7 +197,7 @@ class EmissionTrace:
 
         return f"EmissionTrace(label={self.label}, emissions={self.emissions_subtotal}, children={self.children})"
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         """
         __hash__ override that returns the emission trace object information as a hash.
 
@@ -238,10 +238,8 @@ class EmissionTrace:
 
     def sum_up(self):
         """
-        Returns the total emission per lifecycle stage.
-
-        Returns:
-            total emission per lifecycle stage
+        This method iterates through all children of the EmissionTrace object and sums up their emissions.
+        It updates the emissions_subtotal dictionary with the total emissions for each lifecycle stage.
         """
 
         for child in self.children:
