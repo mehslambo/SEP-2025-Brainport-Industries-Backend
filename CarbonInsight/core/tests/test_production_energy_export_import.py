@@ -138,3 +138,17 @@ class ProductionEnergyEmissionExportImportTests(APITestCase):
         self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
         self.assertEqual(len(resp_imp.data), 1)
         self.assertEqual(ProductionEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)
+
+    def test_import_wrong_extension(self):
+        url = reverse("product-production-energy-emissions-import-tabular",
+                      args=[self.apple.id, self.iphone.id])
+        bad_file = SimpleUploadedFile("bad.txt", b"Some content", content_type="text/plain")
+        resp = self.client.post(url, {"file": bad_file}, format="multipart")
+        self.assertEqual(resp.status_code, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+
+    def test_import_wrong_key(self):
+        url = reverse("product-production-energy-emissions-import-tabular",
+                      args=[self.apple.id, self.iphone.id])
+        bad_file = SimpleUploadedFile("bad.csv", b"Some content", content_type="text/csv")
+        resp = self.client.post(url, {"wrong_key": bad_file}, format="multipart")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
