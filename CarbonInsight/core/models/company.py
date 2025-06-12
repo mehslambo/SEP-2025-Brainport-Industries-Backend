@@ -46,8 +46,7 @@ class Company(models.Model):
     @property
     def products_using_count(self) -> int:
         """
-        Number of *distinct* products (from any company except this one)
-        that include a product supplied by this company in their BoM.
+        Number of *distinct* products that include a product supplied by this company in their BoM.
         """
         from .product_bom_line_item import ProductBoMLineItem
 
@@ -64,7 +63,7 @@ class Company(models.Model):
         it's used in ANY depth of any BoM (direct + indirect), then multiply by
         that product's emissions and sum all up.
 
-        Avoids double counting products supplied by this company in case Company A->B->A supply chains exist.
+        Avoids double-counting products supplied by this company in case Company A->B->A supply chains exist.
         """
         from .product import Product
         from .product_bom_line_item import ProductBoMLineItem
