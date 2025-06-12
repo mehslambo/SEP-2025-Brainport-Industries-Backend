@@ -29,7 +29,7 @@ class EmissionTraceChildSerializer(DataclassSerializer):
         Returns the EmissionTrace objects contents as simple datatypes of Python.
 
         Returns:
-            dict: emission trace
+            emission trace
         """
 
         return EmissionTraceSerializer(obj.emission_trace).data
@@ -65,7 +65,7 @@ class EmissionTraceSerializer(DataclassSerializer):
         Returns the total emission of emission trace.
 
         Returns:
-            float: total emission
+            total emission of everything returned in emission trace
         """
         return obj.total
 
@@ -74,6 +74,6 @@ class EmissionTraceSerializer(DataclassSerializer):
         Returns the source of the emission trace.
 
         Returns:
-            str: source of the emission trace
+            source of the emission trace
         """
         return obj.source
