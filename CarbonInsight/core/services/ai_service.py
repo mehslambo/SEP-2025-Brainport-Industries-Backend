@@ -14,7 +14,7 @@ def generate_ai_response(instructions:str, _input:str, model:str = "gpt-4o") -> 
         _input (str): The input to send to the OpenAI API.
         model (str): Specifies the model of openai to use.
     Returns:
-        str: The response from the OpenAI API or error message.
+        The response from the OpenAI API or error message.
     """
 
     api_key = os.environ.get("OPENAI_API_KEY", None)

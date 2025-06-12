@@ -30,7 +30,7 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
         Gets the type of emission.
 
         Returns:
-            str: Emission type
+            Emission type
         """
         return obj.get_real_instance_class().__name__
 
@@ -42,7 +42,7 @@ class EmissionBoMSerializer(serializers.ModelSerializer):
         Args:
             obj: Emission object
         Returns:
-            str: URL
+            URL
         """
 
         company_pk = self.context['view'].kwargs['company_pk']
@@ -110,7 +110,7 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
         Args:
             data: ProductBoMLineItemSerializer data
         Returns:
-            data: ProductBoMLineItemSerializer data
+            modified ProductBoMLineItemSerializer data
         """
 
         # first perform the normal deserialization
