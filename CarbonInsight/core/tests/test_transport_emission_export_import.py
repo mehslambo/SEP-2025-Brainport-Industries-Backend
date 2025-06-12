@@ -1,0 +1,105 @@
+from io import BytesIO
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+from openpyxl import load_workbook
+
+from core.tests.setup_functions import tech_companies_setup
+from core.models import TransportEmission, TransportEmissionReference, TransportEmissionReferenceFactor
+
+
+class TransportEmissionExportTests(APITestCase):
+    def setUp(self):
+        tech_companies_setup(self)
+        # create a reference with one factor
+        self.reference = TransportEmissionReference.objects.create(common_name="TestRef")
+        TransportEmissionReferenceFactor.objects.create(
+            emission_reference=self.reference,
+            lifecycle_stage="OTHER",
+            co_2_emission_factor_biogenic=0.5,
+            co_2_emission_factor_non_biogenic=1.0,
+        )
+        # attach one transport emission to self.iphone
+        self.emission = TransportEmission.objects.create(
+            parent_product=self.iphone,
+            distance=100.0,
+            weight=10.0,
+            reference=self.reference,
+        )
+
+    def _get_stream_bytes(self, response):
+        buffer = BytesIO()
+        for chunk in response.streaming_content:
+            buffer.write(chunk)
+        return buffer.getvalue()
+
+    def test_export_csv(self):
+        url = reverse("transportemission-export-csv", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response["Content-Type"], "text/csv")
+        cd = response["Content-Disposition"]
+        self.assertIn(self.apple.name, cd)
+        self.assertIn(".csv", cd)
+
+        raw = self._get_stream_bytes(response)
+        text = raw.decode("utf-8")
+        lines = text.splitlines()
+        self.assertGreater(len(lines), 1, "Should have header + data row")
+        self.assertIn("distance", lines[0])
+        self.assertIn("weight", lines[0])
+
+    def test_export_csv_template(self):
+        url = reverse("transportemission-export-csv", args=[self.apple.id, self.iphone.id]) + "?template=true"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        raw = self._get_stream_bytes(response)
+        lines = raw.decode("utf-8").splitlines()
+        self.assertEqual(len(lines), 1, "Template should only have header row")
+
+    def test_export_xlsx(self):
+        url = reverse("transportemission-export-xlsx", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response["Content-Type"],
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        cd = response["Content-Disposition"]
+        self.assertIn(self.apple.name, cd)
+        self.assertIn(".xlsx", cd)
+
+        raw = self._get_stream_bytes(response)
+        wb = load_workbook(filename=BytesIO(raw), read_only=True)
+        sheet = wb.active
+        rows = list(sheet.rows)
+        self.assertGreater(len(rows), 1)
+        headers = [c.value for c in rows[0]]
+        self.assertIn("distance", headers)
+        self.assertIn("weight", headers)
+
+    def test_export_xlsx_template(self):
+        url = reverse("transportemission-export-xlsx", args=[self.apple.id, self.iphone.id]) + "?template=true"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        raw = self._get_stream_bytes(response)
+        wb = load_workbook(filename=BytesIO(raw), read_only=True)
+        sheet = wb.active
+        rows = list(sheet.rows)
+        self.assertEqual(len(rows), 1, "Template should only have header row")
+
+    def test_export_csv_not_logged_in(self):
+        self.client.credentials()  # remove auth
+        url = reverse("transportemission-export-csv", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_export_xlsx_not_logged_in(self):
+        self.client.credentials()
+        url = reverse("transportemission-export-xlsx", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

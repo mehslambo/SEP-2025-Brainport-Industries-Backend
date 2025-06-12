@@ -1,0 +1,118 @@
+from io import BytesIO, TextIOWrapper
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+from openpyxl import load_workbook
+
+from core.tests.setup_functions import tech_companies_setup
+from core.models import (
+    UserEnergyEmission,
+    UserEnergyEmissionReference,
+    UserEnergyEmissionReferenceFactor,
+)
+
+
+class UserEnergyEmissionExportImportTests(APITestCase):
+    def setUp(self):
+        tech_companies_setup(self)
+
+        # create a reference with one factor
+        self.reference = UserEnergyEmissionReference.objects.create(common_name="UserRef")
+        UserEnergyEmissionReferenceFactor.objects.create(
+            emission_reference=self.reference,
+            lifecycle_stage="OTHER",
+            co_2_emission_factor_biogenic=0.2,
+            co_2_emission_factor_non_biogenic=0.8,
+        )
+
+        # attach one user energy emission to self.iphone
+        self.emission = UserEnergyEmission.objects.create(
+            parent_product=self.iphone,
+            energy_consumption=42.0,
+            reference=self.reference,
+        )
+
+    def _get_stream_bytes(self, response):
+        buffer = BytesIO()
+        for chunk in response.streaming_content:
+            buffer.write(chunk)
+        return buffer.getvalue()
+
+    def test_export_csv(self):
+        url = reverse("product-user-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response["Content-Type"], "text/csv")
+        cd = response["Content-Disposition"]
+        self.assertIn(self.apple.name, cd)
+        self.assertIn(".csv", cd)
+
+        raw = self._get_stream_bytes(response)
+        text = raw.decode("utf-8")
+        lines = text.splitlines()
+        self.assertGreater(len(lines), 1, "Should have header + data row")
+
+        header = lines[0]
+        self.assertIn("reference", header)
+        self.assertIn("energy_consumption", header)
+
+    def test_export_csv_template(self):
+        url = (
+            reverse("product-user-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+            + "?template=true"
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        raw = self._get_stream_bytes(response)
+        header = raw.decode("utf-8").splitlines()[0]
+        self.assertIn("reference", header)
+        self.assertIn("energy_consumption", header)
+
+    def test_export_xlsx(self):
+        url = reverse("product-user-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response["Content-Type"],
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        cd = response["Content-Disposition"]
+        self.assertIn(self.apple.name, cd)
+        self.assertIn(".xlsx", cd)
+
+        raw = self._get_stream_bytes(response)
+        wb = load_workbook(filename=BytesIO(raw), read_only=True)
+        sheet = wb.active
+        headers = [cell.value for cell in next(sheet.rows)]
+        self.assertIn("reference", headers)
+        self.assertIn("energy_consumption", headers)
+
+    def test_export_xlsx_template(self):
+        url = (
+            reverse("product-user-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
+            + "?template=true"
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        raw = self._get_stream_bytes(response)
+        wb = load_workbook(filename=BytesIO(raw), read_only=True)
+        sheet = wb.active
+        headers = [cell.value for cell in next(sheet.rows)]
+        self.assertIn("reference", headers)
+        self.assertIn("energy_consumption", headers)
+
+    def test_export_csv_not_logged_in(self):
+        self.client.credentials()
+        url = reverse("product-user-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_export_xlsx_not_logged_in(self):
+        self.client.credentials()
+        url = reverse("product-user-energy-emissions-export-xlsx", args=[self.apple.id, self.iphone.id])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
