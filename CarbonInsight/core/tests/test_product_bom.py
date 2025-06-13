@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -67,6 +68,32 @@ class ProductAPITest(APITestCase):
             lifecycle_stage=LifecycleStage.A4,
             co_2_emission_factor_biogenic=0.01
         )
+
+    def test_emission_link_clean_method(self):
+        """
+        Test for trying to create a emission BoM link with different parent products test clean() and save() methods.
+        """
+
+        correct_bom_item = ProductBoMLineItem.objects.create(
+            parent_product=self.purple_paint,
+            line_item_product=self.blue_paint,
+            quantity=1
+        )
+        wrong_bom_item = ProductBoMLineItem.objects.create(
+            parent_product=self.magenta_paint,
+            line_item_product=self.blue_paint,
+            quantity=1
+        )
+        transport_emission = TransportEmission.objects.create(
+            parent_product=self.purple_paint,
+            distance=500.0,
+            weight=100.0,
+            reference=self.transport_ref_ship,
+        )
+        self.assertRaises(ValidationError, EmissionBoMLink.objects.create, **{
+            "emission": transport_emission,
+            "line_item": wrong_bom_item
+        })
 
     def test_transport_emission_linked_to_other_product_bom_item_detail(self):
         bom_item_other = ProductBoMLineItem.objects.create(
