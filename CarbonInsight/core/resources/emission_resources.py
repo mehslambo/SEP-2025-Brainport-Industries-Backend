@@ -6,7 +6,7 @@ from import_export.widgets import ForeignKeyWidget
 from rapidfuzz import fuzz, process
 
 from core.models import Emission, TransportEmission, TransportEmissionReference, UserEnergyEmission, \
-    ProductionEnergyEmission, UserEnergyEmissionReference, ProductionEnergyEmissionReference
+    ProductionEnergyEmission, ProductionEnergyEmissionReference, UserEnergyEmissionReference
 
 
 def lookup_pk(queryset: QuerySet, raw_name:str, name_attr:str='name', pk_attr:str='pk', cutoff:int=75)->Optional[int]:
@@ -101,17 +101,6 @@ class EmissionResource(resources.ModelResource):
     """
     Facilitates import and export of Emission objects.
     """
-
-    reference = fields.Field(
-        column_name='reference',
-        attribute='reference',
-        widget=FuzzyFKWidget(
-            TransportEmissionReference,
-            name_attr='name',
-            cutoff=20
-        ),
-    )
-
     class Meta:
         model = Emission
         exclude = ('id', 'emission_ptr', 'polymorphic_ctype', 'parent_product', 'line_items')
@@ -136,6 +125,16 @@ class TransportEmissionResource(EmissionResource):
     Facilitates import and export of TransportEmission objects.
     """
 
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            TransportEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = TransportEmission
         exclude = EmissionResource.Meta.exclude
@@ -146,6 +145,16 @@ class UserEnergyEmissionResource(EmissionResource):
     Facilitates import and export of UserEnergyEmission objects.
     """
 
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            UserEnergyEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = UserEnergyEmission
         exclude = EmissionResource.Meta.exclude
@@ -155,6 +164,16 @@ class ProductionEnergyEmissionResource(EmissionResource):
     """
     Facilitates import and export of ProductionEnergyEmission objects.
     """
+
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            ProductionEnergyEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
 
     class Meta:
         model = ProductionEnergyEmission

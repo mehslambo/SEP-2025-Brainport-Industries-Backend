@@ -2,6 +2,7 @@
 Tests for product sharing request API
 """
 
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -15,6 +16,17 @@ User = get_user_model()
 class ProductAPITest(APITestCase):
     def setUp(self):
         paint_companies_setup(self)
+
+    def test_product_sharing_clean_method_test(self):
+        """
+        Test for trying to create a product sharing request with the same requester and supplier to test clean() and
+         save() methods.
+        """
+
+        self.assertRaises(ValidationError, ProductSharingRequest.objects.create, **{
+            "product": self.red_paint,
+            "requester": self.red_company
+        })
 
     def test_request_product_sharing_own_company_product(self):
         """
