@@ -43,6 +43,9 @@ registered_names = [
     ),
 )
 class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Provides read-only access to audit log entries for authenticated users.
+    """
     queryset = LogEntry.objects.all().order_by("-timestamp")
     serializer_class = AuditLogEntrySerializer
     permission_classes = [IsAuthenticated]
