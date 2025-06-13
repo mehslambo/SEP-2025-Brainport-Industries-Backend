@@ -26,82 +26,49 @@ class PcfCalculationMethod(models.TextChoices):
     OTHER = "Other", "Other"
 
     def get_aas_value(self) -> str:
-        match self:
-            case PcfCalculationMethod.EN_15804:
-                return "EN 15804"
-            case PcfCalculationMethod.GHG_PROTOCOL:
-                return "GHG Protocol"
-            case PcfCalculationMethod.IEC_TS_63058:
-                return "IEC TS 63058"
-            case PcfCalculationMethod.IEC_63366:
-                return "IEC 63366"
-            case PcfCalculationMethod.ISO_14040_ISO_14044:
-                return "ISO 14040, ISO 14044"
-            case PcfCalculationMethod.ISO_14067:
-                return "ISO 14067"
-            case PcfCalculationMethod.PEP_ECOPASSPORT:
-                return "PEP Ecopassport"
-            case PcfCalculationMethod.PACT_V2_0_0:
-                return "PACT v2.0.0"
-            case PcfCalculationMethod.PACT_V1_0_1:
-                return "PACT v1.0.1"
-            case PcfCalculationMethod.PACT_V3_0_0:
-                return "PACT v3.0.0"
-            case PcfCalculationMethod.TFS_V2:
-                return "TFS v2"
-            case PcfCalculationMethod.TFS_V3:
-                return "TFS v3"
-            case PcfCalculationMethod.CATENA_X_V2:
-                return "Catena-X v2"
-            case PcfCalculationMethod.CATENA_X_V1:
-                return "Catena-X v1"
-            case PcfCalculationMethod.CATENA_X_V3:
-                return "Catena-X v3"
-            case PcfCalculationMethod.BS_PAS_2050:
-                return "BS PAS 2050"
-            case PcfCalculationMethod.IEC_63372:
-                return "IEC 63372"
-            case _:
-                return "Other"
+        mapping = {
+            PcfCalculationMethod.EN_15804:"EN 15804",
+            PcfCalculationMethod.GHG_PROTOCOL:"GHG Protocol",
+            PcfCalculationMethod.IEC_TS_63058:"IEC TS 63058",
+            PcfCalculationMethod.IEC_63366:"IEC 63366",
+            PcfCalculationMethod.ISO_14040_ISO_14044:"ISO 14040, ISO 14044",
+            PcfCalculationMethod.ISO_14067:"ISO 14067",
+            PcfCalculationMethod.PEP_ECOPASSPORT:"PEP Ecopassport",
+            PcfCalculationMethod.PACT_V2_0_0:"PACT v2.0.0",
+            PcfCalculationMethod.PACT_V1_0_1:"PACT v1.0.1",
+            PcfCalculationMethod.PACT_V3_0_0:"PACT v3.0.0",
+            PcfCalculationMethod.TFS_V2:"TFS v2",
+            PcfCalculationMethod.TFS_V3:"TFS v3",
+            PcfCalculationMethod.CATENA_X_V2:"Catena-X v2",
+            PcfCalculationMethod.CATENA_X_V1:"Catena-X v1",
+            PcfCalculationMethod.CATENA_X_V3:"Catena-X v3",
+            PcfCalculationMethod.BS_PAS_2050:"BS PAS 2050",
+            PcfCalculationMethod.IEC_63372:"IEC 63372"
+        }
+        return mapping.get(self, "Other")
 
     def get_aas_value_id(self) -> str:
-        match self:
-            case PcfCalculationMethod.EN_15804:
-                return "0173-1#07-ABU223#003"
-            case PcfCalculationMethod.GHG_PROTOCOL:
-                return "0173-1#07-ABU221#003"
-            case PcfCalculationMethod.IEC_TS_63058:
-                return "0173-1#07-ABU222#003"
-            case PcfCalculationMethod.IEC_63366:
-                return "0173-1#07-ACA792#002"
-            case PcfCalculationMethod.ISO_14040_ISO_14044:
-                return "0173-1#07-ABV505#003"
-            case PcfCalculationMethod.ISO_14067:
-                return "0173-1#07-ABU218#003"
-            case PcfCalculationMethod.PEP_ECOPASSPORT:
-                return "0173-1#07-ABU220#003"
-            case PcfCalculationMethod.PACT_V2_0_0:
-                return "0173-1#07-ACC003#001"
-            case PcfCalculationMethod.PACT_V1_0_1:
-                return "0173-1#07-ACC004#001"
-            case PcfCalculationMethod.PACT_V3_0_0:
-                return "0173-1#07-ACC012#001"
-            case PcfCalculationMethod.TFS_V2:
-                return "0173-1#07-ACC005#001"
-            case PcfCalculationMethod.TFS_V3:
-                return "0173-1#07-ACC010#001"
-            case PcfCalculationMethod.CATENA_X_V2:
-                return "0173-1#07-ACC006#001"
-            case PcfCalculationMethod.CATENA_X_V1:
-                return "0173-1#07-ACC007#001"
-            case PcfCalculationMethod.CATENA_X_V3:
-                return "0173-1#07-ACC011#001"
-            case PcfCalculationMethod.BS_PAS_2050:
-                return "0173-1#07-ACC008#001"
-            case PcfCalculationMethod.IEC_63372:
-                return "0173-1#07-ACC019#001"
-            case _:
-                return "Other"
+        mapping = {
+            PcfCalculationMethod.EN_15804: "0173-1#07-ABU223#003",
+            PcfCalculationMethod.GHG_PROTOCOL: "0173-1#07-ABU221#003",
+            PcfCalculationMethod.IEC_TS_63058: "0173-1#07-ABU222#003",
+            PcfCalculationMethod.IEC_63366: "0173-1#07-ACA792#002",
+            PcfCalculationMethod.ISO_14040_ISO_14044: "0173-1#07-ABV505#003",
+            PcfCalculationMethod.ISO_14067: "0173-1#07-ABU218#003",
+            PcfCalculationMethod.PEP_ECOPASSPORT: "0173-1#07-ABU220#003",
+            PcfCalculationMethod.PACT_V2_0_0: "0173-1#07-ACC003#001",
+            PcfCalculationMethod.PACT_V1_0_1: "0173-1#07-ACC004#001",
+            PcfCalculationMethod.PACT_V3_0_0: "0173-1#07-ACC012#001",
+            PcfCalculationMethod.TFS_V2: "0173-1#07-ACC005#001",
+            PcfCalculationMethod.TFS_V3: "0173-1#07-ACC010#001",
+            PcfCalculationMethod.CATENA_X_V2: "0173-1#07-ACC006#001",
+            PcfCalculationMethod.CATENA_X_V1: "0173-1#07-ACC007#001",
+            PcfCalculationMethod.CATENA_X_V3: "0173-1#07-ACC011#001",
+            PcfCalculationMethod.BS_PAS_2050: "0173-1#07-ACC008#001",
+            PcfCalculationMethod.IEC_63372: "0173-1#07-ACC019#001",
+        }
+        return mapping.get(self, "Other")
+
 
     @staticmethod
     def from_aas_value_id(aas_value_id: str) -> "PcfCalculationMethod":
