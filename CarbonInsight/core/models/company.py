@@ -6,6 +6,10 @@ from django.db.models.functions import Coalesce
 
 
 class Company(models.Model):
+    """
+    Model that represents a company.
+    """
+
     name = models.CharField(max_length=255)
     vat_number = models.CharField(max_length=255, unique=True)
     business_registration_number = models.CharField(max_length=255, unique=True)
@@ -28,9 +32,24 @@ class Company(models.Model):
         ]
 
     def user_is_member(self, user) -> bool:
+        """
+        Checks if a user is a member of the company.
+
+        Args:
+            user: an object type User
+        Returns:
+            True if the user is a member of the company
+        """
+
         return self.users.filter(id=user.id).exists()
 
-    def __str__(self):
+    def __str__(self) -> str:
+        """
+        __str__ override that returns the name of the company object.
+
+        Returns:
+            Name of the company
+        """
         return self.name
 
     @property

@@ -63,6 +63,9 @@ class ProductPermission(BasePermission):
       - PUT/PATCH/DELETE -> only if you can edit parent company
     """
     def _is_company_member(self, request, view):
+        """
+        Shorthand to check if the user is a member of the parent company.
+        """
         company = view.get_parent_company()
         return company.user_is_member(request.user)
 
