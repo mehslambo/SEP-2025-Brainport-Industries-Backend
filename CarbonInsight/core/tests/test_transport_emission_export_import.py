@@ -128,6 +128,9 @@ class TransportEmissionExportImportTests(APITestCase):
         resp_exp = self.client.get(url_exp)
         raw = get_stream_bytes(resp_exp)
 
+        # count existing
+        existing_count = TransportEmission.objects.filter(parent_product=self.iphone).count()
+
         # delete existing
         TransportEmission.objects.filter(parent_product=self.iphone).delete()
         self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), 0)
@@ -138,9 +141,8 @@ class TransportEmissionExportImportTests(APITestCase):
         resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
 
         self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
-        # one created
-        self.assertEqual(len(resp_imp.data), 1)
-        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), 2)
+        self.assertEqual(len(resp_imp.data), existing_count)
+        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), existing_count)
 
     def test_import_csv_fuzzy(self):
         """
@@ -152,14 +154,17 @@ class TransportEmissionExportImportTests(APITestCase):
         # tweak reference name in CSV for fuzzy matching
         raw = raw.replace(b"TestRef", b"TstRef")
 
+        # count existing
+        existing_count = TransportEmission.objects.filter(parent_product=self.iphone).count()
+
         TransportEmission.objects.filter(parent_product=self.iphone).delete()
         url_imp = reverse("product-transport-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
         uploaded = SimpleUploadedFile("trans_fuzzy.csv", raw, content_type="text/csv")
         resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
 
         self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(len(resp_imp.data), 1)
-        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), 2)
+        self.assertEqual(len(resp_imp.data), existing_count)
+        self.assertEqual(TransportEmission.objects.filter(parent_product=self.iphone).count(), existing_count)
 
     def test_import_wrong_extension(self):
         """

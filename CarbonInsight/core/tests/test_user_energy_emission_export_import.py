@@ -139,6 +139,9 @@ class UserEnergyEmissionExportImportTests(APITestCase):
         url_exp = reverse("product-user-energy-emissions-export-csv", args=[self.apple.id, self.iphone.id])
         raw = get_stream_bytes(self.client.get(url_exp))
 
+        # count existing
+        existing_count = UserEnergyEmission.objects.filter(parent_product=self.iphone).count()
+
         UserEnergyEmission.objects.filter(parent_product=self.iphone).delete()
         self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), 0)
 
@@ -147,8 +150,8 @@ class UserEnergyEmissionExportImportTests(APITestCase):
         resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
 
         self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(len(resp_imp.data), 1)
-        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)
+        self.assertEqual(len(resp_imp.data), existing_count)
+        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), existing_count)
 
     def test_import_csv_fuzzy(self):
         """
@@ -159,14 +162,17 @@ class UserEnergyEmissionExportImportTests(APITestCase):
 
         raw = raw.replace(b"UserRef", b"UsrRef")  # fuzzy tweak
 
+        # count existing
+        existing_count = UserEnergyEmission.objects.filter(parent_product=self.iphone).count()
+
         UserEnergyEmission.objects.filter(parent_product=self.iphone).delete()
         url_imp = reverse("product-user-energy-emissions-import-tabular", args=[self.apple.id, self.iphone.id])
         uploaded = SimpleUploadedFile("user_fuzzy.csv", raw, content_type="text/csv")
         resp_imp = self.client.post(url_imp, {"file": uploaded}, format="multipart")
 
         self.assertEqual(resp_imp.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(len(resp_imp.data), 1)
-        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), 2)
+        self.assertEqual(len(resp_imp.data), existing_count)
+        self.assertEqual(UserEnergyEmission.objects.filter(parent_product=self.iphone).count(), existing_count)
 
     def test_import_wrong_extension(self):
         """
