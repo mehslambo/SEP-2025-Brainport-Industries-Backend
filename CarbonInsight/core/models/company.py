@@ -38,7 +38,7 @@ class Company(models.Model):
         Args:
             user: an object type User
         Returns:
-            bool: True if the user is a member of the company
+            True if the user is a member of the company
         """
 
         return self.users.filter(id=user.id).exists()
