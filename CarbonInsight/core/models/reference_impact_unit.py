@@ -19,6 +19,12 @@ class ReferenceImpactUnit(models.TextChoices):
     OTHER = "Other", "Other"
 
     def get_aas_value(self) -> str:
+        """
+        Returns the AAS-compatible shorthand name of the ReferenceImpactUnit.
+
+        Returns:
+            AAS-compatible shorthand name of the ReferenceImpactUnit
+        """
         mapping = {
             ReferenceImpactUnit.GRAM:"g",
             ReferenceImpactUnit.KILOGRAM:"kg",
@@ -33,6 +39,12 @@ class ReferenceImpactUnit(models.TextChoices):
         return mapping.get(self, "Other")
 
     def get_aas_value_id(self) -> str:
+        """
+        Returns the AAS-compatible value ID of the ReferenceImpactUnit.
+
+        Returns:
+            AAS-compatible value ID of the ReferenceImpactUnit
+        """
         mapping = {
             ReferenceImpactUnit.GRAM:"0173-1#07-ABZ596#003",
             ReferenceImpactUnit.KILOGRAM:"0173-1#07-ABZ597#003",
