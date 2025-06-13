@@ -175,7 +175,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/aas_aasx")
     def export_aas_aasx(self, request, *args, **kwargs):
         product = self.get_object()
@@ -202,7 +202,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/aas_xml")
     def export_aas_xml(self, request, *args, **kwargs):
         product = self.get_object()
@@ -229,7 +229,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/aas_json")
     def export_aas_json(self, request, *args, **kwargs) -> FileResponse:
         product = self.get_object()
@@ -257,7 +257,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/scsn_pcf_xml")
     def export_scsn_pcf_xml(self, request, *args, **kwargs):
         product = self.get_object()
@@ -283,7 +283,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/scsn_full_xml")
     def export_scsn_full_xml(self, request, *args, **kwargs):
         product = self.get_object()
@@ -308,7 +308,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/zip")
     def export_zip(self, request, *args, **kwargs):
         product = self.get_object()
