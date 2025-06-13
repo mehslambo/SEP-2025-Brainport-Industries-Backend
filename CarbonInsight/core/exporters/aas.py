@@ -22,7 +22,8 @@ if TYPE_CHECKING:
     from core.models import Product
 
 def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectStore, DictSupplementaryFileContainer]:
-    """Builds an in-memory Asset Administration Shell data structure for a given product.
+    """
+    Builds an in-memory Asset Administration Shell data structure for a given product.
 
     Args:
         product (Product): The Product instance to convert into an AAS.
@@ -605,7 +606,8 @@ def product_to_aas(product: 'Product') -> Tuple[str | Iterable[str], DictObjectS
 
 
 def product_to_aas_aasx(product: 'Product') -> BytesIO:
-    """Generates a complete .aasx package file containing the product's AAS data.
+    """
+    Generates a complete .aasx package file containing the product's AAS data.
 
     Args:
         product (Product): The Product instance for which to generate the AASX file.
@@ -625,7 +627,8 @@ def product_to_aas_aasx(product: 'Product') -> BytesIO:
     return bytes_io
 
 def product_to_aas_xml(product: 'Product') -> BytesIO:
-    """Serializes a product's AAS data into the standard XML file format.
+    """
+    Serializes a product's AAS data into the standard XML file format.
 
     Args:
         product (Product): The Product instance for which to generate the XML file.
@@ -640,7 +643,8 @@ def product_to_aas_xml(product: 'Product') -> BytesIO:
     return bytes_io
 
 def product_to_aas_json(product: 'Product') -> BytesIO:
-    """Serializes a product's AAS data into the standard JSON file format.
+    """
+    Serializes a product's AAS data into the standard JSON file format.
 
     Args:
         product (Product): The Product instance for which to generate the JSON file.

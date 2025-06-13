@@ -77,12 +77,12 @@ class Emission(PolymorphicModel):
         # This is a placeholder for the actual implementation
         raise NotImplementedError("Subclasses must implement this method")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the product that this Class attached to and the total emission.
 
         Returns:
-            string: name of the parent product of the emission and the total emission
+            name of the parent product of the emission and the total emission
         """
 
         return f"{self.parent_product.name} has {self.get_emission_trace()} gCO2e"

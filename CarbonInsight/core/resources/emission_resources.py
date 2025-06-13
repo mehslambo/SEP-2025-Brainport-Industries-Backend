@@ -1,24 +1,27 @@
+from typing import Optional, Union, Dict, Any
+
+from django.db.models import QuerySet
 from import_export import resources, fields
 from import_export.widgets import ForeignKeyWidget
 from rapidfuzz import fuzz, process
 
 from core.models import Emission, TransportEmission, TransportEmissionReference, UserEnergyEmission, \
-    ProductionEnergyEmission
+    ProductionEnergyEmission, ProductionEnergyEmissionReference, UserEnergyEmissionReference
 
 
-def lookup_pk(queryset, raw_name, name_attr='name', pk_attr='pk', cutoff=75):
+def lookup_pk(queryset: QuerySet, raw_name:str, name_attr:str='name', pk_attr:str='pk', cutoff:int=75)->Optional[int]:
     """
     Fuzzy‐match raw_name against the `name_attr` of objects in `queryset`,
      returning the corresponding `pk_attr`, or None if no match ≥ cutoff.
 
     Args:
-        queryset: django.db.models.query.QuerySet
-        raw_name: str
-        name_attr: str
-        pk_attr: str
-        cutoff: int
+        queryset: QuerySet of objects to search through
+        raw_name: The raw name input to match against
+        name_attr: The attribute name to use for matching names
+        pk_attr: The attribute name to return as the primary key
+        cutoff: The minimum score for a fuzzy match to be considered valid
     Returns:
-        pk_attr: pk_attr or None
+        The primary key of the matched object, or None if no match is found
     """
     # Build a map of normalized names → PKs
     reference = {}
@@ -50,29 +53,36 @@ class FuzzyFKWidget(ForeignKeyWidget):
     Class that connects a user input to the actual Emission models, corrects user typo's to ensure sound database.
     """
 
-    def __init__(self, model, name_attr='name', cutoff=75):
+    def __init__(
+            self,
+            model:Union[
+                 type[UserEnergyEmissionReference],
+                 type[ProductionEnergyEmissionReference],
+                 type[TransportEmissionReference]
+            ],
+            name_attr:str='name',
+            cutoff:int=75
+        ):
         """
-        __init__ override that initilizes FuzzyFKWidget instance.
+        __init__ override that initializes FuzzyFKWidget instance.
 
         Args:
-            model: UserEnergyEmission or ProductionEnergyEmission or TransportEmission model
-            name_attr: str
-            cutoff: int
+            model: The model class for which this widget is used to look up references on.
+            name_attr: The attribute name to use for matching names.
+            cutoff: The minimum score for a fuzzy match to be considered valid.
         """
 
         super().__init__(model, field=name_attr)
         self.name_attr = name_attr
         self.cutoff = cutoff
 
-    def clean(self, value, row=None, *args, **kwargs):
+    def clean(self, value:str, row:Optional[Dict[str, Any]]=None, *args, **kwargs):
         """
         Cleans and validates the input value by matching it to a model instance.
 
         Args:
-            value: name
-            row (dict, optional): The data row being processed
-            *args: Additional positional arguments.
-            **kwargs: Additional keyword arguments.
+            value: The value to be cleaned, typically a string representing the name of the reference.
+            row: Optional; a dictionary representing the current row of data being processed.
         """
 
         qs = self.model.objects.all()
@@ -91,30 +101,18 @@ class EmissionResource(resources.ModelResource):
     """
     Facilitates import and export of Emission objects.
     """
-
-    reference = fields.Field(
-        column_name='reference',
-        attribute='reference',
-        widget=FuzzyFKWidget(
-            TransportEmissionReference,
-            name_attr='name',
-            cutoff=20
-        ),
-    )
-
     class Meta:
         model = Emission
         exclude = ('id', 'emission_ptr', 'polymorphic_ctype', 'parent_product', 'line_items')
         import_id_fields = () # Always create a new instance
 
-    def before_save_instance(self, instance, row, **kwargs):
+    def before_save_instance(self, instance: Emission, row: Optional[Dict[str, Any]], **kwargs):
         """
         Hook that runs before saving a model instance.
 
         Args:
             instance: Emission instance
-            row (dict): The data row being processed.
-            **kwargs: Additional keyword arguments.
+            row: The data row being processed.
         """
 
         product = kwargs.get('product')
@@ -127,6 +125,16 @@ class TransportEmissionResource(EmissionResource):
     Facilitates import and export of TransportEmission objects.
     """
 
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            TransportEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = TransportEmission
         exclude = EmissionResource.Meta.exclude
@@ -137,6 +145,16 @@ class UserEnergyEmissionResource(EmissionResource):
     Facilitates import and export of UserEnergyEmission objects.
     """
 
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            UserEnergyEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = UserEnergyEmission
         exclude = EmissionResource.Meta.exclude
@@ -146,6 +164,16 @@ class ProductionEnergyEmissionResource(EmissionResource):
     """
     Facilitates import and export of ProductionEnergyEmission objects.
     """
+
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            ProductionEnergyEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
 
     class Meta:
         model = ProductionEnergyEmission

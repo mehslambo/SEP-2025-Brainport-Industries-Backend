@@ -53,7 +53,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         Args:
             validated_data (dict): RegisterSerializer data
         Returns:
-            User
+            created User
         """
 
         # Remove confirm_password from validated data

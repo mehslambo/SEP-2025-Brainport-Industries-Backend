@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from core.models import Company, CompanyMembership, Product
 from core.permissions import IsCompanyMember, CanEditCompany
 from core.serializers.audit_log_entry_serializer import AuditLogEntrySerializer
-from core.serializers.company_serializer import CompanySerializer
+from core.serializers.company_serializer import CompanyDetailSerializer, CompanyListSerializer
 from core.serializers.user_serializer import UserUsernameSerializer, UserSerializer
 from core.views.mixins.company_mixin import CompanyMixin
 
@@ -64,7 +64,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
     Manages CRUD operations for Company objects, including filtering and search.
     """
     queryset = Company.objects.filter(is_reference=False)
-    serializer_class = CompanySerializer
+    serializer_class = CompanyDetailSerializer
     permission_classes = [IsAuthenticated, CanEditCompany]
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ['name', 'vat_number', 'business_registration_number']
@@ -74,6 +74,8 @@ class CompanyViewSet(viewsets.ModelViewSet):
         """
         Determines the appropriate serializer class based on the current action.
         """
+        if self.action in ['list']:
+            return CompanyListSerializer
         if self.action in ['audit']:
             return AuditLogEntrySerializer
         return super().get_serializer_class()
@@ -110,7 +112,7 @@ class CompanyViewSet(viewsets.ModelViewSet):
         description="Retrieve the audit log entries for a specific company and its products. ",
         responses=AuditLogEntrySerializer(many=True),
     )
-    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, CanEditCompany], url_path="audit")
+    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsCompanyMember], url_path="audit")
     def audit(self, request, *args, **kwargs):
         """
         Retrieves audit log entries for a specific company and its associated products.
@@ -262,7 +264,7 @@ class MyCompaniesViewSet(
     """
     Provides a list of companies that the currently authenticated user is a member of.
     """
-    serializer_class = CompanySerializer
+    serializer_class = CompanyListSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ["name", "vat_number", "business_registration_number"]

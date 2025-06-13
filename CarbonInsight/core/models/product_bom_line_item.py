@@ -34,7 +34,7 @@ class ProductBoMLineItem(models.Model):
 
     def clean(self):
         """
-        The function that raises a validation error if the ProductBoMLineItem creates a cyclical dependency.
+        Raises a validation error if the ProductBoMLineItem creates a cyclical dependency.
 
         Raises:
             ValidationError
@@ -46,10 +46,10 @@ class ProductBoMLineItem(models.Model):
 
     def _creates_cycle(self) -> bool:
         """
-        The function that checks if the ProductBoMLineItem creates a cyclical dependency.
+        Checks if the ProductBoMLineItem creates a cyclical dependency.
 
         Returns:
-            bool: True if the ProductBoMLineItem creates a cyclical dependency in the database.
+            True if the ProductBoMLineItem creates a cyclical dependency in the database.
         """
 
         start = self.parent_product
@@ -86,12 +86,12 @@ class ProductBoMLineItem(models.Model):
             )
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the Product name, sub-product name and the quantity of the sub-product as string.
 
         Returns:
-            str: Product name, sub-product name and the quantity of the sub-product.
+            Product name, sub-product name and the quantity of the sub-product.
         """
 
         return f"{self.parent_product.name}/{self.line_item_product.name} x{self.quantity}"
@@ -99,7 +99,7 @@ class ProductBoMLineItem(models.Model):
     @property
     def product_sharing_request(self) -> Optional[ProductSharingRequest]:
         """
-        The function that returns the product sharing request for the sub-product.
+        Returns the product sharing request for the sub-product.
 
         Returns:
             ProductSharingRequest object
@@ -112,7 +112,8 @@ class ProductBoMLineItem(models.Model):
     @property
     def product_sharing_request_status(self) -> ProductSharingRequestStatus:
         """
-        The function that returns the product sharing request status for the sub-product.
+        Returns the product sharing request status for the sub-product. Returns ProductSharingRequestStatus.ACCEPTED
+         if the auto approve flag is set or if the parent product and child product are made by the same Company.
 
         Returns:
             ProductSharingRequestStatus

@@ -13,7 +13,7 @@ from core.models import Product
 from core.tests.setup_functions import tech_companies_setup
 
 
-class DPPAPITests(APITestCase):
+class AASExportImportTests(APITestCase):
     def setUp(self):
         tech_companies_setup(self)
 
@@ -74,18 +74,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-json", args=[self.samsung.id, self.camera.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.json'
-        buffer.seek(0)
-
-        text_buffer = TextIOWrapper(buffer)
-
-        # Check file
-        result = check_json_file(text_buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_json_sharing_request_rejected(self):
         """
@@ -96,18 +85,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-json", args=[self.tsmc.id, self.processor.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.json'
-        buffer.seek(0)
-
-        text_buffer = TextIOWrapper(buffer)
-
-        # Check file
-        result = check_json_file(text_buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_json_sharing_request_not_requested(self):
         """
@@ -117,18 +95,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-json", args=[self.samsung.id, self.flashlight.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.json'
-        buffer.seek(0)
-
-        text_buffer = TextIOWrapper(buffer)
-
-        # Check file
-        result = check_json_file(text_buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_json_not_logged_in(self):
         """
@@ -150,7 +117,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-json", args=[self.tsmc.id, self.quantum_pc.id])
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_json_company_product_mismatch(self):
         """
@@ -191,18 +158,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-xml", args=[self.samsung.id, self.camera.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.xml'
-        buffer.seek(0)
-
-        text_buffer = TextIOWrapper(buffer)
-
-        # Check file
-        result = check_xml_file(text_buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_xml_sharing_request_rejected(self):
         """
@@ -213,18 +169,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-xml", args=[self.tsmc.id, self.processor.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.xml'
-        buffer.seek(0)
-
-        text_buffer = TextIOWrapper(buffer)
-
-        # Check file
-        result = check_xml_file(text_buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_xml_sharing_request_not_requested(self):
         """
@@ -234,18 +179,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-xml", args=[self.samsung.id, self.flashlight.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.xml'
-        buffer.seek(0)
-
-        text_buffer = TextIOWrapper(buffer)
-
-        # Check file
-        result = check_xml_file(text_buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_xml_not_logged_in(self):
         """
@@ -267,7 +201,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-xml", args=[self.tsmc.id, self.quantum_pc.id])
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_xml_company_product_mismatch(self):
         """
@@ -306,16 +240,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-aasx", args=[self.samsung.id, self.camera.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.xml'
-        buffer.seek(0)
-
-        # Check file
-        result = check_aasx_file(buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_aasx_other_sharing_request_rejected(self):
         """
@@ -326,16 +251,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-aasx", args=[self.tsmc.id, self.processor.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.xml'
-        buffer.seek(0)
-
-        # Check file
-        result = check_aasx_file(buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_aasx_other_sharing_request_not_requested(self):
         """
@@ -345,16 +261,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-aasx", args=[self.samsung.id, self.flashlight.id])
         response = self.client.get(url)
 
-        buffer = BytesIO()
-        for chunk in response.streaming_content:
-            buffer.write(chunk)
-        buffer.name = 'downloaded_file.xml'
-        buffer.seek(0)
-
-        # Check file
-        result = check_aasx_file(buffer)
-        result.dump()
-        self.assertTrue(result.ok())
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_aasx_not_logged_in(self):
         """
@@ -376,7 +283,7 @@ class DPPAPITests(APITestCase):
         url = reverse("product-export-aas-aasx", args=[self.tsmc.id, self.quantum_pc.id])
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_export_aasx_company_product_mismatch(self):
         """

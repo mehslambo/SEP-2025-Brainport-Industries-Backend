@@ -23,7 +23,7 @@ from core.importers.aas import aas_aasx_to_db, aas_json_to_db, aas_xml_to_db
 from core.importers.aas_validators import validate_aas_aasx, validate_aas_json, validate_aas_xml
 from core.models import Product, Company, TransportEmission, UserEnergyEmission, ProductionEnergyEmission
 from core.models.ai_conversation_log import AIConversationLog
-from core.permissions import ProductPermission
+from core.permissions import ProductPermission, ProductSubAPIPermission
 from core.resources.product_resource import ProductResource
 from core.serializers.ai_conversation_log_serializer import AIConversationLogSerializer
 from core.serializers.audit_log_entry_serializer import AuditLogEntrySerializer
@@ -219,7 +219,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/aas_aasx")
     def export_aas_aasx(self, request, *args, **kwargs):
         """
@@ -257,7 +257,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/aas_xml")
     def export_aas_xml(self, request, *args, **kwargs):
         """
@@ -295,7 +295,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/aas_json")
     def export_aas_json(self, request, *args, **kwargs) -> FileResponse:
         """
@@ -334,7 +334,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/scsn_pcf_xml")
     def export_scsn_pcf_xml(self, request, *args, **kwargs):
         """
@@ -371,7 +371,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/scsn_full_xml")
     def export_scsn_full_xml(self, request, *args, **kwargs):
         """
@@ -407,7 +407,7 @@ class ProductViewSet(
         }
     )
     @action(detail=True, methods=["get"],
-            permission_classes=[IsAuthenticated, ProductPermission],
+            permission_classes=[IsAuthenticated, ProductSubAPIPermission],
             url_path="export/zip")
     def export_zip(self, request, *args, **kwargs):
         """
@@ -840,7 +840,7 @@ class ProductViewSet(
         description="Retrieve the audit log entries for a specific product, its BoM and its emissions.",
         responses=AuditLogEntrySerializer(many=True),
     )
-    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, ProductPermission], url_path="audit")
+    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, ProductSubAPIPermission], url_path="audit")
     def audit(self, request, *args, **kwargs):
         """
         Retrieves audit log entries for a specific product, its Bill of Materials, and associated emissions.

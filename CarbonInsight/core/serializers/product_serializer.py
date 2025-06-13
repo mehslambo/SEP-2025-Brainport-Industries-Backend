@@ -23,6 +23,7 @@ class ProductSerializer(WritableNestedModelSerializer):
     Serializer for Product.
     """
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
+    supplier_name = serializers.CharField(source='supplier.name', read_only=True)
     emission_total = serializers.SerializerMethodField()
     emission_total_non_biogenic = serializers.SerializerMethodField()
     emission_total_biogenic = serializers.SerializerMethodField()
@@ -46,7 +47,7 @@ class ProductSerializer(WritableNestedModelSerializer):
         Args:
             obj: Product object.
         Returns:
-            float or None
+            total emission of the Product
         """
         if (not obj.supplier.user_is_member(self.context['request'].user)
                 and not obj.supplier.auto_approve_product_sharing_requests):
@@ -60,7 +61,7 @@ class ProductSerializer(WritableNestedModelSerializer):
         Args:
             obj: Product object.
         Returns:
-            float or None
+            total non-biogenic emission of the Product
         """
 
         if (not obj.supplier.user_is_member(self.context['request'].user)
@@ -75,7 +76,7 @@ class ProductSerializer(WritableNestedModelSerializer):
         Args:
             obj: Product object.
         Returns:
-            float or None
+            total biogenic emission of the Product
         """
 
         if (not obj.supplier.user_is_member(self.context['request'].user)
@@ -90,7 +91,7 @@ class ProductSerializer(WritableNestedModelSerializer):
         Args:
             data: ProductBoMLineItemSerializer data
         Returns:
-            data: ProductBoMLineItemSerializer data
+            modified ProductBoMLineItemSerializer data
         """
 
         # first perform the normal deserialization

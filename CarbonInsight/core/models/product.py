@@ -59,13 +59,13 @@ class Product(models.Model):
 
     def request(self, requester: "Company", user: "User") -> "ProductSharingRequest":
         """
-        Function that creates a product sharing request
+        Creates a product sharing request
 
         Args:
             requester: Company object
             user: User object
         Returns:
-            ProductSharingRequest object
+            created ProductSharingRequest object
         """
 
         # Block requests to your own company
@@ -84,7 +84,7 @@ class Product(models.Model):
         Calculates the PCF and returns a tree structured trace for emission that is to be used in DPP
 
         Returns:
-            emission_trace: object of type EmissionTrace
+            object of type EmissionTrace for this Product
         """
 
         root = EmissionTrace(
@@ -206,12 +206,12 @@ class Product(models.Model):
     export_to_scsn_pcf_xml = product_to_scsn_pcf_xml
     export_to_zip = product_to_zip
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the name of the Product.
 
         Returns:
-            str: name of the Product
+            name of the Product
         """
 
         return self.name

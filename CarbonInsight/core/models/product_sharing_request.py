@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q, CheckConstraint
 
+
+if TYPE_CHECKING:
+    from core.models.company import Company
 
 class ProductSharingRequestStatus(models.TextChoices):
     """
@@ -40,19 +45,19 @@ class ProductSharingRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property
-    def supplier(self):
+    def supplier(self) -> "Company":
         """
-        The function that returns the supplier of the product.
+        Returns the supplier of the product.
 
         Returns:
-            Supplier: Company object
+            Company object which supplies the child product
         """
 
         return self.product.supplier
 
     def clean(self):
         """
-        Function that raises validation errors if the supplier and the requester are the same Company.
+        Raises validation errors if the supplier and the requester are the same Company.
 
         Raises:
             ValidationError
@@ -63,18 +68,26 @@ class ProductSharingRequest(models.Model):
                 {"requester": "Requester must be different from the supplier."}
             )
 
+    def save(self, *args, **kwargs):
+        """
+        Forces a full clean on every save.
+        """
+
+        self.full_clean()
+        super(ProductSharingRequest, self).save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Product sharing request"
         verbose_name_plural = "Product sharing requests"
         ordering = ["-created_at"]
         unique_together = ("product", "requester")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         __str__ override that returns the Product, Requester and the ProductSharingRequestStatus as string.
 
         Returns:
-            str: Product, Requester, ProductSharingRequestStatus
+            A str containing Product, Requester, ProductSharingRequestStatus
         """
 
         return f"{self.product} requested by {self.requester} is {self.status}"
