@@ -3,7 +3,7 @@ from import_export.widgets import ForeignKeyWidget
 from rapidfuzz import fuzz, process
 
 from core.models import Emission, TransportEmission, TransportEmissionReference, UserEnergyEmission, \
-    ProductionEnergyEmission
+    ProductionEnergyEmission, ProductionEnergyEmissionReference, UserEnergyEmissionReference
 
 
 def lookup_pk(queryset, raw_name, name_attr='name', pk_attr='pk', cutoff=75):
@@ -56,16 +56,6 @@ class FuzzyFKWidget(ForeignKeyWidget):
         return self.model.objects.get(pk=pk)
 
 class EmissionResource(resources.ModelResource):
-    reference = fields.Field(
-        column_name='reference',
-        attribute='reference',
-        widget=FuzzyFKWidget(
-            TransportEmissionReference,
-            name_attr='name',
-            cutoff=20
-        ),
-    )
-
     class Meta:
         model = Emission
         exclude = ('id', 'emission_ptr', 'polymorphic_ctype', 'parent_product', 'line_items')
@@ -78,18 +68,48 @@ class EmissionResource(resources.ModelResource):
         super().before_save_instance(instance, row, **kwargs)
 
 class TransportEmissionResource(EmissionResource):
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            TransportEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = TransportEmission
         exclude = EmissionResource.Meta.exclude
         import_id_fields = EmissionResource.Meta.import_id_fields
 
 class UserEnergyEmissionResource(EmissionResource):
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            UserEnergyEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = UserEnergyEmission
         exclude = EmissionResource.Meta.exclude
         import_id_fields = EmissionResource.Meta.import_id_fields
 
 class ProductionEnergyEmissionResource(EmissionResource):
+    reference = fields.Field(
+        column_name='reference',
+        attribute='reference',
+        widget=FuzzyFKWidget(
+            ProductionEnergyEmissionReference,
+            name_attr='name',
+            cutoff=20
+        ),
+    )
+
     class Meta:
         model = ProductionEnergyEmission
         exclude = EmissionResource.Meta.exclude
