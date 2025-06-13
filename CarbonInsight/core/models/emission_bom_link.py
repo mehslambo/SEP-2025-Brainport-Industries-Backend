@@ -19,6 +19,14 @@ class EmissionBoMLink(models.Model):
                 "The emission and the BoM line item must belong to the same parent product."
             )
 
+    def save(self, *args, **kwargs):
+        """
+        Forces a full clean on every save.
+        """
+
+        self.full_clean()
+        super(EmissionBoMLink, self).save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Emission BoM link"
         verbose_name_plural = "Emission BoM links"
