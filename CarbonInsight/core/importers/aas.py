@@ -158,6 +158,7 @@ def aas_objects_to_db(objects: DictObjectStore, supplier:Company) -> Product:
     """
     product = aas_to_product(objects)
     product.supplier = supplier
+    product.full_clean()
     product.save()
 
     emissions, emission_override_factors = aas_to_emissions(objects)
