@@ -464,6 +464,7 @@ class ProductViewSet(
             ValidationError: If no file or more than one file is uploaded.
             UnsupportedMediaType: If the uploaded file has an invalid extension.
         """
+        # Ensure exactly one file was sent
         if 'file' not in request.FILES or len(request.FILES) != 1:
             raise ValidationError({"file": "Please upload exactly one file under the 'file' key."})
 
@@ -518,6 +519,7 @@ class ProductViewSet(
             ValidationError: If no file or more than one file is uploaded.
             UnsupportedMediaType: If the uploaded file has an invalid extension.
         """
+        # Ensure exactly one file was sent
         if 'file' not in request.FILES or len(request.FILES) != 1:
             raise ValidationError({"file": "Please upload exactly one file under the 'file' key."})
 
@@ -572,6 +574,7 @@ class ProductViewSet(
             ValidationError: If no file or more than one file is uploaded.
             UnsupportedMediaType: If the uploaded file has an invalid extension.
         """
+        # Ensure exactly one file was sent
         if 'file' not in request.FILES or len(request.FILES) != 1:
             raise ValidationError({"file": "Please upload exactly one file under the 'file' key."})
 
@@ -629,6 +632,7 @@ class ProductViewSet(
         Returns:
             FileResponse: A downloadable CSV file containing product data or an empty template.
         """
+        # Check if template is requested
         if request.query_params.get("template", "false").lower() == "true":
             queryset = self.get_queryset()[:0]  # Empty queryset for template
         else:
@@ -679,6 +683,7 @@ class ProductViewSet(
         Returns:
             FileResponse: A downloadable XLSX file containing product data or an empty template.
         """
+        # Check if template is requested
         if request.query_params.get("template", "false").lower() == "true":
             queryset = self.get_queryset()[:0]  # Empty queryset for template
         else:
