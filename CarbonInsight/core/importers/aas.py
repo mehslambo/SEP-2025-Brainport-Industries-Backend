@@ -5,6 +5,7 @@ from typing import Iterable, Tuple
 
 from basyx.aas.adapter.aasx import DictSupplementaryFileContainer, AASXReader
 from basyx.aas.adapter.json import read_aas_json_file_into
+from basyx.aas.adapter.xml import read_aas_xml_file_into
 from basyx.aas.model import DictObjectStore, Property, MultiLanguageProperty, SubmodelElementCollection, \
     SubmodelElementList
 from aas_test_engines.file import *
@@ -223,7 +224,7 @@ def aas_xml_to_db(file:BytesIO, supplier:Company) -> Product:
     validate_aas_xml(file)
 
     objects = DictObjectStore()
-    read_aas_json_file_into(objects, file)
+    read_aas_xml_file_into(objects, file)
 
     return aas_objects_to_db(objects, supplier)
 
