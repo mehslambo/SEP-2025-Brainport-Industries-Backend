@@ -163,9 +163,7 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
             instance.product_sharing_request_status
             == ProductSharingRequestStatus.ACCEPTED
         )
-        # grab the nested serializer instance
-        nested: ProductSerializer = self.fields['line_item_product']
         # flip its bypass_emission_permission_checks attribute
-        nested.bypass_emission_permission_checks = accepted
+        self.context['bypass_emission_permission_checks'] = accepted
         # and let DRF do the rest
         return super().to_representation(instance)

@@ -22,20 +22,12 @@ class ProductSerializer(WritableNestedModelSerializer):
     """
     Serializer for Product.
     """
-    bypass_emission_permission_checks: bool = False
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
     supplier_name = serializers.CharField(source='supplier.name', read_only=True)
     emission_total = serializers.SerializerMethodField()
     emission_total_non_biogenic = serializers.SerializerMethodField()
     emission_total_biogenic = serializers.SerializerMethodField()
     override_factors = ProductEmissionOverrideFactorSerializer(many=True, required=False)
-
-    def __init__(self, bypass_emission_permission_checks:bool=False, *args, **kwargs):
-        """
-        Initialize the serializer with an option to bypass emission permission checks.
-        """
-        self.bypass_emission_permission_checks = bypass_emission_permission_checks
-        super().__init__(*args, **kwargs)
 
     class Meta:
         model = Product
@@ -52,7 +44,7 @@ class ProductSerializer(WritableNestedModelSerializer):
         u = self.context['request'].user
         sup = obj.supplier
         return (
-                self.bypass_emission_permission_checks
+                self.context.get('bypass_emission_permission_checks', False)
                 or sup.user_is_member(u)
                 or sup.auto_approve_product_sharing_requests
         )
