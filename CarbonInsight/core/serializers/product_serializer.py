@@ -22,12 +22,20 @@ class ProductSerializer(WritableNestedModelSerializer):
     """
     Serializer for Product.
     """
+    bypass_emission_permission_checks: bool = False
     supplier = serializers.PrimaryKeyRelatedField(read_only=True)
     supplier_name = serializers.CharField(source='supplier.name', read_only=True)
     emission_total = serializers.SerializerMethodField()
     emission_total_non_biogenic = serializers.SerializerMethodField()
     emission_total_biogenic = serializers.SerializerMethodField()
     override_factors = ProductEmissionOverrideFactorSerializer(many=True, required=False)
+
+    def __init__(self, bypass_emission_permission_checks:bool=False, *args, **kwargs):
+        """
+        Initialize the serializer with an option to bypass emission permission checks.
+        """
+        self.bypass_emission_permission_checks = bypass_emission_permission_checks
+        super().__init__(*args, **kwargs)
 
     class Meta:
         model = Product
@@ -49,7 +57,9 @@ class ProductSerializer(WritableNestedModelSerializer):
         Returns:
             total emission of the Product
         """
-        if (not obj.supplier.user_is_member(self.context['request'].user)
+
+        if (not self.bypass_emission_permission_checks
+                and not obj.supplier.user_is_member(self.context['request'].user)
                 and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total
@@ -64,7 +74,8 @@ class ProductSerializer(WritableNestedModelSerializer):
             total non-biogenic emission of the Product
         """
 
-        if (not obj.supplier.user_is_member(self.context['request'].user)
+        if (not self.bypass_emission_permission_checks
+                and not obj.supplier.user_is_member(self.context['request'].user)
                 and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total_non_biogenic
@@ -79,7 +90,8 @@ class ProductSerializer(WritableNestedModelSerializer):
             total biogenic emission of the Product
         """
 
-        if (not obj.supplier.user_is_member(self.context['request'].user)
+        if (not self.bypass_emission_permission_checks
+                and not obj.supplier.user_is_member(self.context['request'].user)
                 and not obj.supplier.auto_approve_product_sharing_requests):
             return None
         return obj.get_emission_trace().total_biogenic

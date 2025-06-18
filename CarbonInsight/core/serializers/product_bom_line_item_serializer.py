@@ -70,7 +70,7 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
     """
 
     product_sharing_request_status = serializers.SerializerMethodField()
-    line_item_product = ProductSerializer(read_only=True)
+    line_item_product = ProductSerializer(bypass_emission_permission_checks=True, read_only=True)
     emissions = EmissionBoMSerializer(many=True, read_only=True)
     # write-only id for creates/updates
     line_item_product_id = serializers.PrimaryKeyRelatedField(
