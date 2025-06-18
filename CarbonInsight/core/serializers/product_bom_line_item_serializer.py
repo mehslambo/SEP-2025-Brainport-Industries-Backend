@@ -70,7 +70,7 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
     """
 
     product_sharing_request_status = serializers.SerializerMethodField()
-    line_item_product = ProductSerializer(bypass_emission_permission_checks=True, read_only=True)
+    line_item_product = ProductSerializer(read_only=True)
     emissions = EmissionBoMSerializer(many=True, read_only=True)
     # write-only id for creates/updates
     line_item_product_id = serializers.PrimaryKeyRelatedField(
@@ -147,3 +147,25 @@ class ProductBoMLineItemSerializer(serializers.ModelSerializer):
         if 'line_item_product' in validated_data:
             raise serializers.ValidationError({"line_item_product_id": "This field cannot be updated after creation."})
         return super().update(instance, validated_data)
+
+    def to_representation(self, instance: ProductBoMLineItem) -> dict:
+        """
+        Every time DRF is about to render this line-item,
+        set the nested ProductSerializer’s bypass flag
+        according to the sharing status.
+
+        Args:
+            instance: ProductBoMLineItem instance
+        Returns:
+            Serialized representation of the instance
+        """
+        accepted = (
+            instance.product_sharing_request_status
+            == ProductSharingRequestStatus.ACCEPTED
+        )
+        # grab the nested serializer instance
+        nested: ProductSerializer = self.fields['line_item_product']
+        # flip its bypass_emission_permission_checks attribute
+        nested.bypass_emission_permission_checks = accepted
+        # and let DRF do the rest
+        return super().to_representation(instance)
