@@ -273,18 +273,12 @@ EmissionOverrideFactor "1" --> "1" LifecycleStage : has stage
 Emission "1" *--> "1" EmissionBoMLink : belonges to
 EmissionBoMLink "*" <--* "1" ProductBoMLineItem : has
 TransportEmission "*" --> "1" TransportEmissionReference : references
-TransportEmission --> EmissionTrace : Generates
-TransportEmissionReference --> EmissionTrace : Generates
 TransportEmissionReference "1" *--> "1..*" TransportEmissionReferenceFactor : references
 TransportEmissionReferenceFactor "1" --> "1" LifecycleStage : has stage
 ProductionEnergyEmission "*" --> "1" ProductionEnergyEmissionReference : references
-ProductionEnergyEmission --> EmissionTrace : Generates
-ProductionEnergyEmissionReference --> EmissionTrace : Generates
 ProductionEnergyEmissionReference "1" *--> "1..*" ProductionEnergyEmissionReferenceFactor: references
 ProductionEnergyEmissionReferenceFactor "1" --> "1" LifecycleStage : has stage
 UserEnergyEmission "*" --> "1" UserEnergyEmissionReference : references
-UserEnergyEmission --> EmissionTrace : Generates
-UserEnergyEmissionReference --> EmissionTrace : Generates
 UserEnergyEmissionReference "1" *--> "1..*" UserEnergyEmissionReferenceFactor : references
 UserEnergyEmissionReferenceFactor "1" --> "1" LifecycleStage : has stage
 EmissionTrace "1" --> "1" PcfCalculationMethod : has
