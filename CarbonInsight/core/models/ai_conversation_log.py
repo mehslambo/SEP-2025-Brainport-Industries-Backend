@@ -2,7 +2,7 @@ from django.db import models
 
 class AIConversationLog(models.Model):
     """
-    Model for AI advice chatlogs
+    Class modeling AI conversation logs for AI advice
     """
     user = models.ForeignKey(
         "User",
