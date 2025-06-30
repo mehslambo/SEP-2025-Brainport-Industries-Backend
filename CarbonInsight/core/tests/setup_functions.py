@@ -16,7 +16,11 @@ from core.models import EmissionOverrideFactor
 
 def paint_companies_setup(self):
     """
-    Generic setup function that consists of Paint companies. Simpler setup
+    Generic setup function that consists of Paint companies. Simpler setup of the two setup methods which is used for
+     tests that does not require many BoM items, emissions or overrides.
+
+    This test setup provides 2 users each for 3 different paint companies. Each company has 2 or 3 products that does
+     not contain any bom items, emissions or overrides.
     """
 
     # Create two users for red company
@@ -200,7 +204,15 @@ def paint_companies_setup(self):
 
 def tech_companies_setup(self):
     """
-    Generic setup function that consists of Tech companies. More complex setup
+    Generic setup function that consists of Tech companies and their products. More complex setup that includes BoM line
+     items, emissions linked to products and emission overrides for tests that require interlinked products and a full
+     BoM. In addition, this setup has accepted and rejected product sharing requests.
+
+    This method provides 4 tech companies with at least one user each as well as an admin user that can access all 4
+     companies. 3 of the companies has at least one product. Furthermore, this setup models an iphone produced by apple
+     which includes components from other companies which some of them does not have shared carbon footprint data.
+     Some of the components has linked transport, user energy and production energy emissions as well as emission
+     overrides.
     """
 
     #Create admin user
@@ -288,7 +300,7 @@ def tech_companies_setup(self):
     #Add apple tsmc to tsmc
     CompanyMembership.objects.create(user=tsmc_user_1, company=self.tsmc)
 
-    #Create reference materials under reference company
+    #Create glass materials under reference company
     self.glass_material = Product.objects.create(
         name="Glass Reference",
         description="Glass Reference",
@@ -302,6 +314,7 @@ def tech_companies_setup(self):
         family="Reference",
         sku="N/A",
     )
+    #Create silicon materials under reference company
     self.silicon_material = Product.objects.create(
         name="Silicon Reference",
         description="Silicon Reference",
@@ -316,12 +329,13 @@ def tech_companies_setup(self):
         sku="N/A",
     )
 
-    #Add emission overrides to the reference materials
+    #Add emission overrides to the glass material
     ProductEmissionOverrideFactor.objects.create(
         product=self.glass_material,
         lifecycle_stage=LifecycleStage.A1,
         co_2_emission_factor_biogenic=0.5,
     )
+    #Add emission overrides to the silicon material
     ProductEmissionOverrideFactor.objects.create(
         product=self.silicon_material,
         lifecycle_stage=LifecycleStage.A2,
@@ -333,7 +347,7 @@ def tech_companies_setup(self):
         co_2_emission_factor_biogenic=0.2,
     )
 
-    # Add transport emission references
+    # Add air transport emission reference
     self.transport_air = TransportEmissionReference.objects.create(common_name="Air transport")
     TransportEmissionReferenceFactor.objects.create(
         emission_reference=self.transport_air,
@@ -345,7 +359,7 @@ def tech_companies_setup(self):
         lifecycle_stage=LifecycleStage.A4,
         co_2_emission_factor_biogenic=0.3,
     )
-
+    # Add road transport emission reference
     self.transport_road = TransportEmissionReference.objects.create(common_name="Road transport")
     TransportEmissionReferenceFactor.objects.create(
         emission_reference=self.transport_road,
@@ -353,7 +367,7 @@ def tech_companies_setup(self):
         co_2_emission_factor_biogenic=0.05,
     )
 
-    # Add production energy emission references
+    # Add assembly line production energy emission reference
     self.assembly_line_reference = ProductionEnergyEmissionReference.objects.create(common_name="Assembly line")
     ProductionEnergyEmissionReferenceFactor.objects.create(
         emission_reference=self.assembly_line_reference,
@@ -361,13 +375,14 @@ def tech_companies_setup(self):
         co_2_emission_factor_biogenic=0.4,
     )
 
-    # Add user energy emission references
+    # Add charging phone user energy emission reference
     self.charging_phone = UserEnergyEmissionReference.objects.create(common_name="Charging phone")
     UserEnergyEmissionReferenceFactor.objects.create(
         emission_reference=self.charging_phone,
         lifecycle_stage=LifecycleStage.A5,
         co_2_emission_factor_biogenic=0.2,
     )
+    # Add update processor user energy emission reference
     self.update_processor = UserEnergyEmissionReference.objects.create(common_name="Update processor")
     UserEnergyEmissionReferenceFactor.objects.create(
         emission_reference=self.update_processor,
