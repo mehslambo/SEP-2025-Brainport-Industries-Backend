@@ -8,11 +8,12 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 # Use built-in SimpleJWT view for User login, obtaining tokens and refreshing tokens.
 @extend_schema(
+    #Creates the login endpoint by using built-in SimpleJWT view.
     summary="Login",
     description="Use this endpoint to log in and obtain access and refresh tokens.",
     tags=["Authentication"],
 )
 @method_decorator(axes_dispatch, name="dispatch")
-# Used to track the number of login attempts for account safety.
+# Adds a tracker in order to track the number of login attempts for account safety and hacking prevention.
 class LoginView(TokenObtainPairView):
     permission_classes = [AllowAny]
